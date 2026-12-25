@@ -1,0 +1,13 @@
+const task = await createTaskSpace("city phone MODE", { profileId: "PROFILE" });
+const page = task.page("p1"), out = {}, D = "DIST/";
+await page.goto("file://" + D + "index.html?theme=xmas&mode=MODE");
+const cam = () => page.evaluate(() => ({ s: +a.s.toFixed(3), x: Math.round(a.x), y: Math.round(a.y), moved: document.body.classList.contains("moved"), hash: location.hash, url: location.href.slice(0, 40) }));
+const rec = () => page.evaluate(() => { window.fr = []; let l = performance.now(); window.on = true; (function f(n) { fr.push(n - l); l = n; if (on) requestAnimationFrame(f); })(l); });
+const stat = () => page.evaluate(() => { on = false; const q = fr.slice(2).sort((x, y) => x - y); return { n: q.length, med: +q[q.length >> 1].toFixed(1), p95: +q[Math.floor(q.length * .95)].toFixed(1), max: +q.at(-1).toFixed(1) }; });
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 2, mobile: true }); await page.cdp("Emulation.setTouchEmulationEnabled", { enabled: true }); const r0 = Date.now(); await page.reload(); await page.waitForTimeout(400);
+out.vp = await page.evaluate(() => [innerWidth, innerHeight, document.documentElement.clientWidth]); out.phone = await cam(); out.phonePins = await page.evaluate(() => [...document.querySelectorAll(".pin,.tip-home")].map((p) => { const r = p.getBoundingClientRect(); return [p.textContent, Math.round(r.x), Math.round(r.right), Math.round(r.y)]; })); await page.screenshot({ path: "SHOTS/" + "phone390-MODE.png" });
+const touch = (type, pts) => page.cdp("Input.dispatchTouchEvent", { type, touchPoints: pts.map(([x, y], id) => ({ x, y, id })) });
+await touch("touchStart", [[200, 700]]); for (let i = 1; i < 9; i++) await touch("touchMove", [[200 + i * 12, 700 - i * 10]]); await touch("touchEnd", []); out.phoneDrag = await cam();
+await touch("touchStart", [[150, 500], [250, 600]]); for (let i = 1; i < 9; i++) await touch("touchMove", [[150 - i * 8, 500 - i * 8], [250 + i * 8, 600 + i * 8]]); await touch("touchEnd", []); out.phonePinch = await cam();
+out.tiles = await page.evaluate(() => document.querySelectorAll("#city img").length); await page.screenshot({ path: "SHOTS/" + "phonepinch-MODE.png" }); console.log(JSON.stringify(out));
+await task.finish({ keep: [] });

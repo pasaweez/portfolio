@@ -1,0 +1,17 @@
+#!/bin/zsh
+# Draws the city and writes the site to dist/. FAST=1 draws only the plain city by day and night.
+# Needs: node, uv, and a headless Chrome (npx playwright install chromium-headless-shell). Set CHROME to use another one.
+setopt extendedglob; D=${0:A:h}; O=$D/out; mkdir -p $O $D/dist
+C=${CHROME:-$(ls -t ~/Library/Caches/ms-playwright/**/chrome-headless-shell(.N) ~/.cache/ms-playwright/**/chrome-headless-shell(.N) 2>/dev/null | head -1)}
+[[ -x $C ]] || { print "No headless Chrome found. See the first lines of build.sh"; exit 1 }
+cat $D/src/{lib,helpers,xmas,hero,town,train,life,ring,lanes,ground,end,vis,fest-ny,fest-cny,fest-sk,fest-hw,fest,room,page}.js > $O/build.mjs
+node $O/build.mjs "$@" || exit 1
+[[ -n $FAST ]] || XM=1 node $O/build.mjs "$@" || exit 1
+shot() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/city$1.svg' style='display:block;width:6000px'>" > $T/a.html
+  $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=2 --timeout=30000 --screenshot=$O/city$1-2.png "file://$T/a.html" 2>/dev/null
+  uv run --no-project --with pillow,numpy python -I $D/pictures.py $O "$1" $2 }
+shot "" night & [[ -n $FAST ]] || shot -xmas night & wait
+if [[ -z $FAST ]]; then shot -am & shot -pm & wait; shot -xmas-am & shot -xmas-pm & wait; fi
+# the big source drawings stay in out/. The site gets only what the page loads
+rsync -a --exclude='city.svg' --exclude='city-am.svg' --exclude='city-pm.svg' --exclude='city-xmas*.svg' --include='tiles*/' --include='tiles*/*.webp' --include='*.webp' --include='*.svg' --include='index.html' --exclude='*' $O/ $D/dist/
+print "dist/ has $(find $D/dist -type f | wc -l | tr -d ' ') files, $(du -sh $D/dist | cut -f1)"

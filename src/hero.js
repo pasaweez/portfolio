@@ -1,0 +1,95 @@
+// ---------- shared setup for the modern Bangkok city ----------
+P = { origin: [770, 868], scale: PX / Math.sqrt(1.6), azimuth: 45, elevation: 32 };
+items = []; defs = new Map(); seed = 41;
+const extra = [], reg = (n, c) => { MAT[n] = c; if (!extra.includes(n)) extra.push(n); return n; };
+for (const [n, c] of Object.entries({ wht: "#eceae3", robo: "#b9c9d1", ele: "#efece4", via: "#d2cfc7", mallw: "#f3f1ea", pk: "#a9d6c2", deck: "#c79a6b", ink: "#4a5a66", gold: "#dca94a", tpink: "#e27a9c", tgreen: "#5d9f6a", yel: "#edc247" })) reg(n, c);
+const byCol = new Map(), mm = (c) => { if (!byCol.has(c)) byCol.set(c, reg("q" + byCol.size, c)); return byCol.get(c); };
+const own = (s, f) => { const keep = seed; seed = s; const r = f(); seed = keep; return r; };
+const LEAF = ["#5f8449", "#7da05d", "#8fb06c", "#6f9455"];
+const BLD = []; // clickable project buildings: id, outline, box
+function place(k, dx, dy, id, f) { // draw f at the sample's own place, then scale by k and move
+  const n = items.length; f(); const [ox, oy] = pt(0, 0), [bx, by] = pt(dx, dy), mine = items.slice(n);
+  mine.forEach((i) => { i.b = i.b.map((v, q) => v * k + (q < 2 ? dx : q < 4 ? dy : 0)); i.svg = `<g transform="translate(${(bx - k * ox).toFixed(2)} ${(by - k * oy).toFixed(2)}) scale(${k})">${i.svg}</g>`; });
+  const b = mine[0].b, [x0, x1, y0, y1, , z] = b; BLD.push([id, hullOf([0, z].flatMap((h) => [pt(x0, y0, h), pt(x1, y0, h), pt(x1, y1, h), pt(x0, y1, h)])), b]);
+}
+const plate = () => ""; // names are HTML labels on the page, so they stay readable at every zoom
+const greens = (x0, x1, y0, y1, z, n, r = 0.5) => { let a = []; for (let i = 0; i < n; i++) a.push([x0 + (x1 - x0) * (n > 1 ? i / (n - 1) : 0), y0 + (y1 - y0) * (n > 1 ? i / (n - 1) : 0), r * (0.75 + rnd() * 0.5)]); return a.sort((p, q) => p[0] + p[1] - q[0] - q[1]).map(([x, y, q]) => ball(x, y, z + q * 0.6, q, pick(LEAF), "#46633c", 0.5)).join(""); };
+
+// ---------- owner's tower: glass cubes with a spiral bitten out; the top storey is the room ----------
+const HX = -12, HY = -12, HN = 7, HU = 2.1, HC = 1.9, HM = 24, H0 = HX - 7.35;
+const TOPZ = 0.5 + HM * HC + 0.4, TOP = [HX - 7.6, HX + 7.6, HY - 7.6, HY + 7.6], ROOM = { w: 12.6, d: 9.6, at: [TOP[0] + 0.8, TOP[2] + 0.8, TOPZ] };
+function tower0() {
+  const cut = (i, j, k) => { if (i < 0 || j < 0 || k < 0 || i >= HN || j >= HN || k >= HM) return true; const a = HN - 1 - i, b = HN - 1 - j, d = Math.min(a, b), s = b <= a ? i + 0.5 : 13.5 - j, n = ((i * 7 + j * 13 + k * 5) % 5) / 5, near = Math.abs(s - (14.8 - ((k - 2) / 19) * 16.4)); return k > 1 && k < 22 && near < 2 + n && d < (near < 1.2 ? 2 : 1); };
+  let s = poly([pt(HX - 9, HY + 9), pt(HX + 9, HY + 9), pt(HX + 13, HY + 5), pt(HX + 13, HY - 10), pt(HX + 9, HY - 10)], "#33363c", "none", 0, ' opacity=".14"') + box("wht", HX - 8.2, HX + 8.2, HY - 8.2, HY + 8.2, 0, 0.5, { tone: "hi" });
+  let firs = "", late = ""; for (let k = 0; k < HM; k++, s += late, late = firs, firs = "") for (let i = 0; i < HN; i++) for (let j = 0; j < HN; j++) { // a fir waits for the next floor, so the wall behind it does not cut it
+    if (cut(i, j, k)) continue; const x = H0 + i * HU, y = H0 + j * HU, z = 0.5 + k * HC, q = HN - 1, t = (k / HM) * 0.75;
+    if (cut(i, j + 1, k)) { const o = j === q, c = o && XM && (i === 3 || k === 22) ? XR : o ? mix("#7fa6b8", "#b9d3da", t + ((i * 3 + k * 7) % 5) * 0.04) : (i + k) % 3 ? "#f6dc9c" : "#f1ede2"; s += L(y + HU, x, x + HU, z, z + HC, c, o ? lt(c, 0.28) : "#b4a88e", 0.7) + (o ? "" : L(y + HU, x, x + HU, z + HC - 0.22, z + HC, "#fbf8ef")); }
+    if (cut(i + 1, j, k)) { const o = i === q, c = o && XM && (j === 3 || k === 22) ? XR2 : o ? mix("#56798a", "#86a7b3", t + ((j * 3 + k * 7) % 5) * 0.04) : (j + k) % 3 ? "#dcb96f" : "#c9c3b6"; s += R(x + HU, y, y + HU, z, z + HC, c, o ? lt(c, 0.16) : "#8f856f", 0.7) + (o ? "" : R(x + HU, y, y + HU, z + HC - 0.22, z + HC, "#d9d4c8")); }
+    if (cut(i, j, k + 1)) { const e = z + HC; s += T(e, x, x + HU, y, y + HU, "#f6f3ea", "#b9b3a5", 0.6); if (XM && k < HM - 1) { s += str([pt(x, y + HU, e), pt(x + HU, y + HU, e), pt(x + HU, y, e)], 8, 1.8); if ((i * 5 + j * 3 + k) % 3 !== 1) firs += fir(x + 1.05, y + 1.05, e, 0.8, 2, 0.8); } else if (k < HM - 1 && (i * 5 + j * 3 + k) % 3 !== 1) s += ball(x + 1.35, y + 1.45, e + 0.35, 0.52, "#5f8449", "#3f5c36", 0.5) + ball(x + 0.8, y + 1.55, e + 0.4, 0.42, "#84a765") + ball(x + 1.55, y + 0.9, e + 0.45, 0.4, "#6f9455"); }
+  }
+  const f = HY + 7.35; s += L(f, HX - 2, HX + 2, 0.5, 3.7, "#f6dc9c", "#fbf8ef", 1.8) + line([pt(HX, f, 0.5), pt(HX, f, 3.7)], "#fbf8ef", 1.6) + box("wht", HX - 2.8, HX + 2.8, f, f + 1.9, 3.7, 4.05, { tone: "hi" });
+  // floor and cut walls of the top storey, seen when the lid is off
+  s += box("wht", ...TOP, TOPZ - 0.4, TOPZ, { tone: "hi" }) + T(TOPZ, TOP[0] + 0.4, TOP[1] - 0.4, TOP[2] + 0.4, TOP[3] - 0.4, "#d9c4a0", "#a89d89", 0.5);
+  const X = TOP[0] + 0.75, Y = TOP[2] + 0.75, a = TOP[1] - 0.75, b = TOP[3] - 0.75; s += L(Y, X, a, TOPZ, TOPZ + 3.4, "#a9c5cf", "#4a5a66", 0.6) + R(X, Y, b, TOPZ, TOPZ + 3.4, "#7f9dab", "#4a5a66", 0.6);
+  for (let k = 0; k <= 8; k++) { const u = (k * (a - X)) / 8; s += line([pt(X + u, Y, TOPZ), pt(X + u, Y, TOPZ + 3.4)], "#f1f5f5", 1.4) + line([pt(X, Y + u, TOPZ), pt(X, Y + u, TOPZ + 3.4)], "#cfdadd", 1.4); }
+  s += box("wht", X, a, b, b + 0.12, TOPZ, TOPZ + 0.6, { tone: "lo" }) + box("wht", a, a + 0.12, Y, b, TOPZ, TOPZ + 0.6, { tone: "lo" });
+  if (XM) { const a = HX - 7.35, b = HX + 7.35, y = HY + 7.35, z = 0.5 + 22.5 * HC; s += str([pt(a, y, 0.5), pt(a, y, 32.8)], 9) + str([pt(a, y, 42), pt(a, y, TOPZ - 0.5)], 9) + str([pt(b, HY - 7.35, 12), pt(b, HY - 7.35, TOPZ - 0.5)], 9) + xbow(pt(HX, y + 0.2, z), 4.4) + xbow(pt(b + 0.2, HY, z), 4.2, XR2, "#cf2d28") + gar([pt(HX - 2.2, f, 0.5), pt(HX - 2.2, f, 3.9), pt(HX + 2.2, f, 3.9), pt(HX + 2.2, f, 0.5)], 6) + fir(HX - 4.4, f + 1.1, 0.5, 1.1, 4) + fir(HX + 4.4, f + 1.1, 0.5, 1.1, 4); }
+  add("hero", HX - 8.2, HX + 8.2, HY - 8.2, HY + 9.3, 0, TOPZ + 0.6, s);
+}
+const LIDH = 6.6;
+function lid() {
+  const [x0, x1, y0, y1] = TOP, z = TOPZ, g = 0.7; let s = box("ink", x0 + g, x1 - g, y0 + g, y1 - g, z, z + 4, { tone: "hi" });
+  for (let i = 0; i < 6; i++) { const w = (x1 - x0 - 2 * g) / 6, u = i * w; s += L(y1 - g, x0 + g + u + 0.15, x0 + g + u + w - 0.15, z + 0.3, z + 3.8, i % 4 === 1 ? "#ffeebd" : "#ffe3a0") + R(x1 - g, y0 + g + u + 0.15, y0 + g + u + w - 0.15, z + 0.3, z + 3.8, i % 3 === 1 ? "#ebcb84" : "#e2bd70"); }
+  s += box("wht", x0 - 0.2, x1 + 0.2, y0 - 0.2, y1 + 0.2, z + 4, z + LIDH, { tone: "hi" }) + signL(HX, y1 + 0.2, z + 4.55, "PASAWEEZ", 1.8, "#d2604f", { weight: 800, ls: 0.05 });
+  const r = z + LIDH; s += T(r, x0 + 0.6, x1 - 0.6, y0 + 0.6, y1 - 0.6, "#9dbb7a", "#7f9f64", 0.7) + greens(x0 + 1.4, x1 - 1.4, y0 + 1.4, y0 + 1.4, r, 8, 0.95) + greens(x0 + 1.4, x0 + 1.4, y0 + 3, y1 - 1.4, r, 7, 0.9) + box("deck", HX - 4, HX + 6, HY - 4, HY + 6, r, r + 0.18, { tone: "hi" });
+  for (let i = 1; i < 10; i++) s += line([pt(HX - 4, HY - 4 + i, r + 0.18), pt(HX + 6, HY - 4 + i, r + 0.18)], "#a97f55", 0.6);
+  s += box("wht", HX - 2, HX + 0.4, HY - 1, HY, r + 0.18, r + 0.7) + box("wht", HX + 2, HX + 3, HY - 2, HY + 0.6, r + 0.18, r + 0.7) + cyl("gold", HX + 0.6, HY + 2, 0.7, r + 0.18, r + 0.6) + ball(HX + 5, HY - 3, r + 0.9, 0.75, "#6f9455", "#46633c", 0.6);
+  if (XM) s += swag("y", y1 + 0.2, x0, x1, z + 4.1, 6, 0.9, 6) + swag("x", x1 + 0.2, y0, y1, z + 4.1, 6, 0.9, 6) + str([pt(x0 - 0.2, y1 + 0.2, r), pt(x1 + 0.2, y1 + 0.2, r), pt(x1 + 0.2, y0 - 0.2, r)], 9, 2.4, XC) + fir(HX + 3.6, HY + 3.6, r + 0.18, 2, 6.4, 1.2) + fir(HX - 5.6, HY + 5.6, r, 1.1, 3.2) + fir(HX + 5.8, HY - 5.4, r, 1.1, 3.2);
+  return s;
+}
+
+// ---------- layout ----------
+own(11, tower0);
+place(1.35, -3.550, -4.050, "skills", () => {
+  let s = ""; const tier = (g, z0, z1, k, n) => { const a = 13 + g, b = 21 - g, c = -5 + g, d = 3 - g; s += box("robo", a, b, c, d, z0, z1, { tone: "hi" }); const w = (b - a - 0.8) / n, h = (z1 - z0 - 0.5) / k; for (let r = 0; r < k; r++) for (let i = 0; i < n; i++) { const z = z0 + 0.3 + r * h; s += L(d, a + 0.4 + i * w, a + 0.4 + (i + 1) * w - 0.2, z, z + h - 0.25, chance(0.12) ? "#f3d793" : "#5f8fa8", "#45697d", 0.4) + R(b, c + 0.4 + i * w, c + 0.4 + (i + 1) * w - 0.2, z, z + h - 0.25, chance(0.12) ? "#d8b76f" : "#426b80", "#35566a", 0.4); } };
+  tier(0, 0, 7.6, 4, 5); for (const [x, y, z] of [[21, -1, 5.8], [21, -1, 2.2]]) s += discR(x, y, z, 1.25, "#7f95a0", "#4f6470", 1) + discR(x, y, z, 0.6, "#dfe7ea", "#4f6470", 0.8);
+  tier(0.8, 7.6, 14, 4, 4); s += discR(20.2, -1, 10.8, 1.2, "#7f95a0", "#4f6470", 1) + discR(20.2, -1, 10.8, 0.55, "#dfe7ea", "#4f6470", 0.8);
+  tier(1.6, 14, 17.4, 2, 4); s += box("robo", 14.8, 19.2, -3.2, 1.2, 17.4, 18, { tone: "lo" }) + box("robo", 14.2, 19.8, -3.8, 1.8, 18, 22.6, { tone: "hi", r: 0.3 });
+  for (const x of [15.65, 18.35]) s += discL(x, 1.8, 20.7, 0.95, "#3f5663", "#2f414c", 1) + discL(x, 1.8, 20.7, 0.68, "#ffe3a0") + discL(x + 0.12, 1.8, 20.62, 0.3, "#3f5663"); s += L(1.8, 15.4, 18.6, 18.6, 19.1, "#5f8fa8", "#45697d", 0.5); for (let i = 1; i < 6; i++) s += line([pt(15.4 + i * 0.53, 1.8, 18.6), pt(15.4 + i * 0.53, 1.8, 19.1)], "#d9e4e8", 1); s += R(19.8, -2.8, 0.8, 19.6, 21.4, "#426b80", "#35566a", 0.6);
+  for (const [x, y] of [[15.4, -2.6], [18.6, 0.4]]) s += cyl("robo", x, y, 0.35, 22.6, 23.2) + line([pt(x, y, 23.2), pt(x, y, 26)], "#5b707c", 2.4) + ball(x, y, 26.1, 0.3, "#d2604f", "#7a332a", 0.7);
+  s += L(3, 16, 18, 0, 2.2, "#f3d793", "#45697d", 1) + plate(17, 3, 8, "SKILLS", 17, "#fff", "#3f6478"); if (XM) s += xsc(1.35, () => [[0, 7.6, 3], [0.8, 14, 3], [1.6, 17.4, 2]].map(([g, z, n]) => swag("y", 3 - g, 13 + g, 21 - g, z, n, 0.8, 5) + swag("x", 21 - g, -5 + g, 3 - g, z, n, 0.8, 5) + str([pt(13 + g, 3 - g, z - 6), pt(13 + g, 3 - g, z)], 9) + str([pt(21 - g, -5 + g, z - 6), pt(21 - g, -5 + g, z)], 9)).join("") + L(1.86, 14.2, 19.8, 17.7, 18.5, XR) + R(19.86, -3.8, 1.8, 17.7, 18.5, XR2) + L(1.95, 14.8, 15.7, 15.2, 18.1, XR, "#9c2824", 0.6) + [15.5, 15.9].map((z) => line([pt(14.8, 1.95, z), pt(15.7, 1.95, z)], "#fffaf0", 1.6)).join("") + wreath("y", 3, 17, 3.6, 0.9) + santa(17, -1, 22.7, (pt(19.8, -3.8)[0] - pt(14.2, 1.8)[0]) * 0.86, 58));
+  add("s", 13, 21, -5, 3, 0, 26, s);
+});
+place(1.35, -20.260, -6.690, "react-nestjs-boilerplate", () => {
+  let s = ""; const dots = (x0, x1, z0, z1, y = 4.6) => { let q = ""; const n = Math.max(1, Math.round((x1 - x0) / 1.7)), w = (x1 - x0) / n; for (let z = z0 + 0.45; z < z1 - 1; z += 2) for (let i = 0; i < n; i++) q += L(y, x0 + i * w + w * 0.2, x0 + i * w + w * 0.8, z, z + 1.15, chance(0.1) ? "#f0cf86" : "#8fa3af"); return q; };
+  const side = (x, z0, z1) => { let q = ""; for (let z = z0 + 0.45; z < z1 - 1; z += 2) for (let i = 0; i < 3; i++) q += R(x, 0.32 + i * 1.5, 1.24 + i * 1.5, z, z + 1.15, "#7b8d99"); return q; };
+  for (const [a, b] of [[-22, -18.8], [-17, -14.4], [-12.6, -10]]) s += box("ele", a, b, 0, 4.6, 0, 13, { tone: "hi" }) + dots(a, b, 1.6, 13) + side(b, 0.6, 13) + L(4.6, a + 0.5, b - 0.5, 0, 1.3, "#f0cf86", "#8a7a55", 0.6);
+  s += poly([pt(-22, 0, 13), pt(-10, 0, 13), pt(-10, 4.6, 13), pt(-22, 4.6, 13)], "#a9a69e") + box("ele", -22, -10, 0, 4.6, 13, 21, { tone: "hi" }) + dots(-18, -10, 13, 21) + dots(-22, -18.6, 13, 17) + side(-10, 13, 21);
+  s += poly([pt(-18.6, 4.6, 19.8), pt(-16.3, 4.6, 19.4), pt(-15.6, 4.6, 17), pt(-16.4, 4.6, 14.4), pt(-18.3, 4.6, 13.8)], "#c4ccd0", "#7d8a92", 1) + poly([pt(-18.2, 4.6, 19.1), pt(-16.8, 4.6, 18.8), pt(-16.4, 4.6, 17), pt(-16.9, 4.6, 15.2), pt(-18, 4.6, 14.8)], "#9aa9b1");
+  s += discL(-20.3, 4.6, 18.9, 0.75, "#3f4d58", "#2f3a43", 1) + discL(-20.12, 4.6, 19.05, 0.26, "#fff") + box("gold", -22.4, -19.4, 4.6, 6, 15.2, 16.2, { tone: "hi" }) + box("ele", -21.6, -19.4, 0.8, 3.8, 21, 22.2, { tone: "hi" });
+  for (let x = -18; x < -10.6; x += 1.2) s += ball(x, 3.8, 21.35, 0.55, pick(["#5f8449", "#7da05d", "#8fb06c"]), "#46633c", 0.5);
+  s += plate(-15.4, 4.6, 12.4, "BOILERPLATE", 15, "#fff", "#8a6a3a"); if (XM) s += xsc(1.35, () => swag("y", 4.6, -19, -10, 21, 4, 0.9, 5) + swag("x", -10, 0, 4.6, 21, 2, 0.9, 5) + swag("y", 4.6, -22, -10, 13.2, 5, 0.7, 5) + swag("x", -10, 0, 4.6, 13.2, 2, 0.7, 5) + str([pt(-22, 4.6, 0), pt(-22, 4.6, 15)], 9) + str([pt(-10, 4.6, 0), pt(-10, 4.6, 21)], 9) + str([pt(-10, 0, 0), pt(-10, 0, 21)], 9) + [-22, -18.8, -17, -14.4, -12.6, -10].map((x) => cane(pt(x, 4.65, 0), pt(x, 4.65, 12.6))).join("") + wreath("y", 4.6, -12.9, 17.2, 1.7) + wreath("x", -10, 2.3, 17.2, 1.3) + santa(-20.4, 2.4, 22.1, 74, 50));
+  add("b", -22.4, -10, 0, 5.4, 0, 22.4, s);
+});
+place(1.5, 21.4, 53.6, "inlay", () => {
+  let s = box("mallw", 12, 18, -21, -14, 0, 11, { tone: "hi" }); const w = 6; for (let r = 0; r < 4; r++) { const z = 6.6 + r; s += L(-14, 12.2, 17.8, z, z + 0.72, r % 5 === 2 ? "#c7dbe0" : "#87aebb") + R(18, -20.8, -14.2, z, z + 0.72, r % 4 === 1 ? "#86a3ae" : "#5f8492"); }
+  const cv = (t) => [12 + 6 * Math.pow(t, 0.9), 11 - 4.6 * Math.pow(t, 2.1)]; const up = [...Array(15)].map((_, i) => cv(i / 14)), dn = up.map(([x, z], i) => [x, z - 1.3 - i * 0.08]); s += poly([...up.map(([x, z]) => pt(x, -14, z)), ...dn.reverse().map(([x, z]) => pt(x, -14, z))], "#fdfbf5", "#a9a498", 0.9);
+  s += box("mallw", 12, 23, -21, -10, 0, 6, { r: 1.4, tone: "hi" });
+  const c = ["#e08e6d", "#7fb3a8", "#edc56b", "#6d92ad", "#cf8296", "#8db163"]; let q = 0;
+  for (const [a, b, z0, z1] of [[13.6, 16.2, 1, 3], [13.6, 16.2, 3.2, 5.2], [16.4, 19.2, 1, 4], [16.4, 17.7, 4.2, 5.2], [17.9, 19.2, 4.2, 5.2], [19.4, 21.4, 1, 2.6], [19.4, 21.4, 2.8, 5.2]]) { const f = c[q++ % 6], m = (a + b) / 2; s += L(-10, a, b, z0, z1, lt(f, 0.35), "#fffdf6", 2) + poly([pt(a + 0.1, -10, z0 + 0.1), pt(m - 0.2, -10, z0 + (z1 - z0) * 0.6), pt(m + 0.3, -10, z0 + (z1 - z0) * 0.35), pt(b - 0.4, -10, z0 + (z1 - z0) * 0.7), pt(b - 0.1, -10, z0 + 0.1)], f) + discL(b - 0.5, -10, z1 - 0.4, 0.2, "#fff6d8"); }
+  for (const [a, b, z0, z1] of [[-19.4, -17.2, 0.9, 2.9], [-19.4, -17.2, 3.1, 5.2], [-17, -14.2, 0.9, 3.9], [-17, -15.7, 4.1, 5.2], [-15.5, -14.2, 4.1, 5.2], [-14, -11.7, 0.9, 2.5], [-14, -11.7, 2.7, 5.2]]) { const f = c[(q++ + 1) % 6], m = (a + b) / 2, h = z1 - z0; s += R(23, a, b, z0, z1, dk(lt(f, 0.35), 0.1), "#f3efe4", 2) + poly([pt(23, b - 0.1, z0 + 0.1), pt(23, m + 0.2, z0 + h * 0.6), pt(23, m - 0.3, z0 + h * 0.35), pt(23, a + 0.4, z0 + h * 0.7), pt(23, a + 0.1, z0 + 0.1)], dk(f, 0.14)) + discR(23, a + 0.5, z1 - 0.4, 0.2, "#efe3bd"); }
+  s += T(6, 18.4, 22, -20, -11.6, "#9dbb7a", "#7f9f64", 0.7); for (let i = 0; i < 9; i++) s += ball(18.9 + (i % 3) * 1.3, -19 + Math.floor(i / 3) * 2.8, 6.6, 0.7, pick(["#5f8449", "#7da05d", "#8fb06c"]), "#46633c", 0.5);
+  s += plate(23, -13.6, 6.7, "INLAY", 17, "#fff", "#c2604f"); if (XM) s += xsc(1.5, () => L(-9.95, 16.85, 18.15, 0, 6, XR) + poly([pt(16.85, -10, 6.02), pt(18.15, -10, 6.02), pt(18.15, -14, 6.02), pt(16.85, -14, 6.02)], XR) + poly([pt(13, -12.8, 6.02), pt(23, -12.8, 6.02), pt(23, -11.5, 6.02), pt(12.4, -11.5, 6.02)], XR) + R(23.05, -12.8, -11.5, 0, 6, XR2) + swag("y", -10, 13.4, 21.6, 5.9, 4, 0.55, 4.6, false) + swag("x", 23, -19.6, -11.4, 5.9, 4, 0.55, 4.6, false) + swag("y", -14, 12, 18, 11, 2, 0.8, 4.6) + swag("x", 18, -21, -14, 11, 2, 0.8, 4.6) + str([pt(18, -14, 6), pt(18, -14, 11)], 9) + xbow(pt(17.5, -12.1, 6.7), 4.4) + fir(20.6, -17.6, 6, 1.2, 4));
+  add("i", 12, 23, -21, -10, 0, 11, s);
+});
+place(2.1, -8.8, -4.5, "loam", () => {
+  const c = [-9.6, 18.8], path = [...Array(41)].map((_, i) => { const t = (i / 40) * 6.2832; return [c[0] + 9.4 * Math.cos(t) + 1.1 * Math.cos(2 * t), c[1] + 4.2 * Math.sin(t)]; });
+  let s = lathe(-10, 18.6, [[3.5, 0], [3.4, 1.2], [2.9, 2.6], [1.9, 3.7], [0.6, 4.3]], "#588a50") + curveQ(-10, 18.6, 3.55, 0, 3.24, 1.9, 28, 62, "#f3d793", "#6b4f35", 1.4) + plate(-8.2, 20.2, 2.5, "LOAM", 14, "#fff", "#7a5638"); for (const [a, z, r] of [[82, 2.2, 3.05], [5, 2.1, 3.05], [100, 3.2, 2.35]]) { const p = arc(-10, 18.6, r, z, a, a, 1)[0]; s += `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="#44703f" stroke="#46633c" stroke-width=".6"/>`; } if (XM) s += xsc(2.1, () => [[3.42, 1.3, 100, 135], [3.42, 1.3, -45, -4], [2.95, 2.55, -45, 135], [1.95, 3.7, -45, 135]].map(([r, z, a, b]) => gar(arc(-10, 18.6, r, z, a, b), 5.4, 10, 2.2)).join("") + [-20, 8, 82, 110].map((a) => str([[3.5, 0.1], [3.42, 1.2], [2.93, 2.6], [1.93, 3.7], [0.6, 4.3]].map(([r, z]) => arc(-10, 18.6, r, z, a, a, 1)[0]), 9)).join("") + gar(arc(-10, 18.6, 3.3, 1.95, 26, 64), 7, 9, 2.2) + xbow(arc(-10, 18.6, 3.32, 2.05, 45, 45, 1)[0], 1.5) + xbow(pt(-10, 18.6, 4.45), 2.6));
+  add("l", -12.8, -7.2, 15.9, 21.3, 0, 4.4, s);
+  for (let i = 0; i < 40; i++) { const [a, b] = [path[i], path[i + 1]], n = (p) => { const u = p[0] - c[0], v = (p[1] - c[1]) * 2.4, q = Math.hypot(u, v); return [u / q, v / q]; }, na = n(a), nb = n(b), w = 0.42, z = 0.7, f = (p, m, k, h) => pt(p[0] + m[0] * k, p[1] + m[1] * k, h); let q = ""; if (i % 3 === 0) q += line([pt(...a, 0), pt(...a, z)], "#7b858b", 3); const front = b[0] + b[1] > c[0] + c[1]; const deck = poly([f(a, na, -w, z), f(b, nb, -w, z), f(b, nb, w, z), f(a, na, w, z)], "#d9b083", "#a57a4e", 0.6), rail = (k) => line([f(a, na, k, z + 0.75), f(b, nb, k, z + 0.75)], XM ? XG : "#e8f0f0", XM ? 2.4 : 1.8) + (XM ? xsc(2.1, () => bulb(f(a, na, k, z + 0.75), 2.2, XC[i % 2])) : "") + line([f(a, na, k, z), f(a, na, k, z + 0.75)], "#aebcc0", 0.9); q += (front ? rail(-w) : rail(w)) + poly([f(a, na, w, z), f(b, nb, w, z), f(b, nb, w, z - 0.3), f(a, na, w, z - 0.3)], "#a57a4e") + deck + (front ? rail(w) : rail(-w)); const e = 0.05; add("w", Math.min(a[0], b[0]) + e, Math.max(a[0], b[0]) - e + 0.02, Math.min(a[1], b[1]) + e, Math.max(a[1], b[1]) - e + 0.02, 0, 2.4, q); }
+});
+place(1.8, -2.380, -2.520, "pukpui", () => {
+  let s = box("pk", 9.4, 15.4, 15.2, 21, 0, 4.4, { tone: "hi" }) + L(21, 9.8, 13.2, 0.4, 3.5, "#fdf6dc", "#4f7f6b", 1.2) + shelves(21, 9.9, 13.1, 0.5, 3.3, 3, "#fff4cf") + L(21, 13.5, 15, 0, 3.4, "#d5ebe6", "#4f7f6b", 1.2) + line([pt(14.25, 21, 0), pt(14.25, 21, 3.4)], "#4f7f6b", 1.4) + R(15.4, 15.8, 20.4, 0.8, 3.4, "#fbe6a8", "#3f6b59", 1.2); for (let i = 1; i < 4; i++) s += line([pt(15.4, 15.8 + i * 1.15, 0.8), pt(15.4, 15.8 + i * 1.15, 3.4)], "#3f6b59", 1);
+  s += box("wht", 9.1, 15.7, 14.9, 21.4, 4.4, 6, { tone: "hi", r: 0.3 }); ["#d2604f", "#edc56b", "#4f9f7c"].forEach((c, i) => { s += L(21.4, 9.4, 15.4, 4.48 + i * 0.16, 4.62 + i * 0.16, c) + R(15.7, 15.2, 21.1, 4.48 + i * 0.16, 4.62 + i * 0.16, dk(c, 0.2)); }); s += signL(12.4, 21.4, 5.05, "PUKPUI", 0.92, "#2f7a5c", { weight: 800 }) + DAY(11.5, 21, 1.9, "TODAY", "#cc3d3a") + mascot(12.4, 18, 6, 96); if (XM) s += xsc(1.8, () => cane(pt(9.5, 21.1, 0), pt(9.5, 21.1, 4.3)) + cane(pt(15.4, 21.1, 0), pt(15.4, 21.1, 4.3)) + cane(pt(15.5, 15.3, 0), pt(15.5, 15.3, 4.3)) + swag("y", 21.4, 9.2, 15.6, 4.45, 4, 0.5, 5) + swag("x", 15.7, 15, 21.3, 4.45, 4, 0.5, 5) + str([pt(9.1, 21.4, 6), pt(15.7, 21.4, 6), pt(15.7, 14.9, 6)], 9, 2.3, XC) + wreath("y", 21, 14.25, 2.3, 0.42) + fir(16.3, 20.9, 0, 0.5, 1.9) + fir(8.9, 21.6, 0, 0.5, 1.9));
+  add("k", 9.1, 15.7, 14.9, 21.4, 0, 11, s);
+});
