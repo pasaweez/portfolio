@@ -50,10 +50,11 @@ function fest_cny() {
     s += cnyRow(cnyscal("y", y1 + 0.25, x0 + 0.2, x1 - 0.2, zb, m(x1 - x0), 0.5), 2.06, 8.5) + cnyRow(cnyscal("x", x1 + 0.25, y0 + 0.2, y1 - 0.2, zb, m(y1 - y0), 0.5), 2.06, 8.5);
     if (shop && F < 0.3 && side === "y") { const yy = (y0 + y1) / 2; if (cnyV(x1 + 0.2, yy, 4) && cnyV(x1 + 0.2, yy, 1.5)) s += cnyDia((u, v) => pt(x1 + 0.2, yy - u, 3.1 + v), 2.1, cnyFu, 3); } }
   // the plaza and the office tower: one big sign, lanterns under the roof, two long cloths at the door
-  s += cnyRow(cnyhang([-33.7, -6.6, 13], [-19.4, -4.7, 14], 2.4), 1.75, 10, A);
   const a = -19.35, b = -4.55; s += cnyTrim([[a, b, 45.7], [b, b, 45.7], [b, a, 45.7]], 5, A) + cnyRow(cnyscal("y", b + 0.1, a + 0.3, b - 0.3, 45.2, 4, 0.7), 1.85, 11, A) + cnyRow(cnyscal("x", b + 0.1, a + 0.3, b - 0.3, 45.2, 4, 0.7), 1.85, 11, A) + glow(pt(b, -12, 35.6), 190, "red", 0.4) + cnyDia((u, v) => pt(b + 0.05, -12 - u, 35.4 + v), 6.6, cnyFu, 8);
   for (const x of [-17.2, -6.8]) s += cnyBan((u, v) => pt(x + u, b + 0.05, 12 + v), 2, 15);
   s += cnyBig([-16.4, -2.4, 0], 0.9) + cnyTree([-3, -9, 0], 1) + cnyTree([-3, -13, 0], 1);
+  // papermile: gold roof, lanterns on the side and over the door
+  s += cnyTrim([[-31.4, -0.6, 18.1], [-21.6, -0.6, 18.1], [-21.6, -6.8, 18.1]], 4.4, A) + cnyRow(cnyscal("x", -21.6, -6.5, -1, 17.7, 1, 0.6), 1.85, 9.5, A) + cnyRow([[-31, -0.5, 4.1], [-22, -0.5, 4.1]], 1.7, 7, A);
   // zen garden: gold on the wall, lanterns on it, an orange tree on the deck
   s += cnyTrim([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]], 3.4, A) + cnyRow([[-18.2, 18.2, 2.3], [-8.8, 18.2, 2.3]], 1.9, 7, A) + cnyTree([-4.8, 25.3, 0.8], 0.75);
   // secretfill: gold roof, lanterns under it
@@ -62,7 +63,7 @@ function fest_cny() {
   for (const [g, z] of [[0, 7.6], [0.8, 14]]) { const p = cnyS(13 + g, 3 - g, z), q = cnyS(21 - g, -5 + g, z); s += cnyTrim([[p[0], p[1] + 0.1, p[2]], [q[0] + 0.1, p[1] + 0.1, p[2]], [q[0] + 0.1, q[1], p[2]]], 4.4, A) + cnyRow(cnyscal("y", p[1] + 0.15, p[0], q[0], p[2] - 0.4, 2, 0.6), 1.8, 9.5, A) + cnyRow(cnyscal("x", q[0] + 0.15, q[1], p[1], p[2] - 0.4, 2, 0.6), 1.8, 9.5, A); }
   { const f = DARK ? "#e8392c" : cnyR, W = (l, c) => poly(l.map((p) => pt(...cnyS(...p))), c, "#8f1d1a", 0.8); s += W([[14.2, 1.88, 17.5], [19.88, 1.88, 17.5], [19.88, 1.88, 18.4], [14.2, 1.88, 18.4]], f) + W([[19.88, 1.88, 17.5], [19.88, -3.8, 17.5], [19.88, -3.8, 18.4], [19.88, 1.88, 18.4]], dk(f, 0.16)) + W([[14.9, 2, 18.1], [16, 2, 18.1], [16, 2, 14.7], [14.9, 2, 14.7]], f) + cnyTrim([cnyS(14.9, 2.02, 15.1), cnyS(16, 2.02, 15.1)], 3.4, A) + cnyTrim([cnyS(14.9, 2.02, 15.6), cnyS(16, 2.02, 15.6)], 2, A); }
   // boilerplate: gold roof, lanterns on the belly, a long cloth on each leg
-  s += cnyTrim([cnyB(-22, 4.68, 21), cnyB(-9.92, 4.68, 21), cnyB(-9.92, 0, 21)], 4.4, A) + cnyRow(cnyscal("y", cnyB(0, 4.75, 0)[1], cnyB(-22, 0, 0)[0], cnyB(-10, 0, 0)[0], 17.9, 3, 0.8), 1.85, 10, A) + cnyRow(cnyscal("x", cnyB(-9.9, 0, 0)[0], cnyB(0, 0, 0)[1], cnyB(0, 4.6, 0)[1], 17.9, 1, 0.8), 1.85, 10, A);
+  s += cnyTrim([cnyB(-22, 4.68, 21), cnyB(-9.92, 4.68, 21), cnyB(-9.92, 0, 21)], 4.4, A) + cnyRow(cnyscal("y", cnyB(0, 4.75, 0)[1], cnyB(-22, 0, 0)[0], cnyB(-10, 0, 0)[0], 17.9, 3, 0.8), 1.85, 10, A) + cnyRow(cnyscal("x", cnyB(-9.9, 0, 0)[0], cnyB(0, 2.6, 0)[1], cnyB(0, 4.6, 0)[1], 17.9, 1, 0.8), 1.85, 10, A);
   for (const x of [-20.4, -15.7, -11.3]) { const c = cnyB(x, 4.72, 6.6); s += cnyBan((u, v) => pt(c[0] + u, c[1], c[2] + v), 1.35, 10); }
   // loam: gold rings, a ring of lanterns, two big lanterns at the door
   for (const [r, z] of [[2.95, 2.55], [1.95, 3.7]]) s += cnyTrim(cnyarc(r, z, -45, 135), 4, A);
