@@ -93,3 +93,25 @@ place(1.8, -2.380, -2.520, "pukpui", () => {
   s += box("wht", 9.1, 15.7, 14.9, 21.4, 4.4, 6, { tone: "hi", r: 0.3 }); ["#d2604f", "#edc56b", "#4f9f7c"].forEach((c, i) => { s += L(21.4, 9.4, 15.4, 4.48 + i * 0.16, 4.62 + i * 0.16, c) + R(15.7, 15.2, 21.1, 4.48 + i * 0.16, 4.62 + i * 0.16, dk(c, 0.2)); }); s += on("#7dffc4", signL(12.4, 21.4, 5.05, "PUKPUI", 0.92, "#2f7a5c", { weight: 800 })) + DAY(11.5, 21, 1.9, "TODAY", "#cc3d3a") + mascot(12.4, 18, 6, 96); if (XM) s += xsc(1.8, () => cane(pt(9.5, 21.1, 0), pt(9.5, 21.1, 4.3)) + cane(pt(15.4, 21.1, 0), pt(15.4, 21.1, 4.3)) + cane(pt(15.5, 15.3, 0), pt(15.5, 15.3, 4.3)) + swag("y", 21.4, 9.2, 15.6, 4.45, 4, 0.5, 5) + swag("x", 15.7, 15, 21.3, 4.45, 4, 0.5, 5) + str([pt(9.1, 21.4, 6), pt(15.7, 21.4, 6), pt(15.7, 14.9, 6)], 9, 2.3, XC) + wreath("y", 21, 14.25, 2.3, 0.42) + fir(16.3, 20.9, 0, 0.5, 1.9) + fir(8.9, 21.6, 0, 0.5, 1.9));
   add("k", 9.1, 15.7, 14.9, 21.4, 0, 11, s);
 });
+// a padlock: the body is a split-flap board, the shackle stands on the roof
+own(77, () => place(1, 0, 0, "secretfill", () => {
+  const x0 = 35.6, x1 = 44.6, y0 = -9.6, y1 = 0, z1 = 19, C = "#4a7dd0", N = "#1c2a5a", my = (y0 + y1) / 2, w = (x1 - x0 - 1) / 6;
+  let s = box(mm(C), x0, x1, y0, y1, 0, z1, { tone: "hi" });
+  // ground floor: a glass front, a door on the side
+  s += on("#ffe2a2", L(y1, x0 + 0.5, x1 - 0.5, 0.4, 3.3, "#f6dfa6", "#eef3fb", 1.4)); for (let i = 1; i < 4; i++) s += line([pt(x0 + 0.5 + i * 2, y1, 0.4), pt(x0 + 0.5 + i * 2, y1, 3.3)], "#eef3fb", 1.4);
+  s += on("#e8c98c", R(x1, my - 1.3, my + 1.3, 0, 3, "#dcc08a", "#cfdcf2", 1.4)) + line([pt(x1, my, 0), pt(x1, my, 3)], "#cfdcf2", 1.2) + box("wht", x0 - 0.2, x1 + 0.2, y1, y1 + 0.35, 3.8, 4.2, { tone: "hi" });
+  // the board: each flap is a dark tile, cut in the middle
+  s += L(y1, x0 + 0.25, x1 - 0.25, 4.9, 18.3, "#111a3c", "#dfe8f8", 1.6);
+  ["SECRET", "FILL= ", "7K4Q9X", "M2R-85", "3WZ6?B"].forEach((r, j) => [...r].forEach((c, i) => { const a = x0 + 0.5 + i * w, z = 15.6 - j * 2.58, f = /\d/.test(c) ? "#ffd377" : /[A-Z]/.test(c) ? "#fbf7ec" : "#ff9db4"; s += on("#1d2b60", L(y1, a + 0.07, a + w - 0.07, z, z + 2.36, "#2a3a74")) + (c === " " ? "" : on(f, signL(a + w / 2, y1, z + 0.6, c, 1.62, f, { weight: 700, ls: 0 }))) + line([pt(a + 0.07, y1, z + 1.18), pt(a + w - 0.07, y1, z + 1.18)], "#111a3c", 1.1); }));
+  // the side: windows, and a keyhole above the roofs next door
+  for (let j = 0; j < 5; j++) for (const [k, a] of [[0, y0 + 0.6], [1, y1 - 2]]) { const z = 5.3 + j * 2.6; s += on(glim(j * 31 + k * 400 + 9, 83, 60, 0.3), R(x1, a, a + 1.4, z, z + 1.6, "#a9c3e6", "#2f5596", 0.6)); }
+  s += discR(x1, my, 15, 2.6, "#e9eef8", "#2f5596", 1) + on("#ffd377", discR(x1, my, 15.75, 1, N) + poly([pt(x1, my - 0.42, 15.4), pt(x1, my + 0.42, 15.4), pt(x1, my + 0.85, 13.2), pt(x1, my - 0.85, 13.2)], N));
+  // roof: a white edge, a small garden, the shackle
+  s += box("wht", x0 - 0.25, x1 + 0.25, y0 - 0.25, y1 + 0.25, z1, z1 + 0.6, { tone: "hi" }) + T(z1 + 0.6, x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3, "#9dbb7a", "#7f9f64", 0.6) + greens(x0 + 1, x1 - 1, y0 + 1, y0 + 1, z1 + 0.6, 6, 0.75);
+  const u = (x0 + x1) / 2, r = 2.8, Z = z1 + 3.6, q = [pt(u - r, my, z1 + 0.7), ...[...Array(17)].map((_, i) => pt(u - r * Math.cos((i * Math.PI) / 16), my, Z + r * Math.sin((i * Math.PI) / 16))), pt(u + r, my, z1 + 0.7)], up = q.map(([a, b]) => [a - 3, b - 2]);
+  for (const v of [-r, r]) s += cyl("wht", u + v, my, 0.95, z1 + 0.6, z1 + 1, "hi");
+  s += line(q, "#5f6f80", 25) + line(q, "#b9c6d2", 22) + line(up, "#e9f0f5", 7);
+  s += greens(x0 + 1, x1 - 1, y1 - 1, y1 - 1, z1 + 0.6, 6, 0.6);
+  if (XM) s += edges(x0, x1, y0, y1, 4.3, z1, 9) + swag("y", y1 + 0.25, x0, x1, z1 + 0.5, 4, 0.55, 5) + swag("x", x1 + 0.25, y0, y1, z1 + 0.5, 4, 0.8, 5) + wreath("x", x1, my, 15, 2.6) + swag("y", y1 + 0.35, x0, x1, 4.1, 4, 0.5, 4) + gar(q.slice(2, -2).map(([a, b]) => [a, b - 9]), 6, 10, 2.2) + xbow(pt(u, my, Z + r + 0.5), 3.4) + [x0 + 0.2, x1 - 0.2].map((x) => cane(pt(x, y1 + 0.1, 0), pt(x, y1 + 0.1, 3.7))).join("") + fir(x1 + 0.9, my - 2.6, 0, 0.8, 2.8) + fir(x1 + 0.9, my + 2.6, 0, 0.8, 2.8);
+  add("f", x0 - 0.25, x1 + 0.25, y0 - 0.25, y1 + 0.35, 0, Z + r + 0.6, s);
+}));

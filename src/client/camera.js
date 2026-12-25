@@ -34,12 +34,12 @@ function measure(stay) {
   // the tower fills about half the height, so the whole neighbourhood shows
   // the first view is made for the heading. The city is bigger than the screen on every side, so nothing jumps when the drag starts
   halt();
-  const s0 = small ? w / 1700 : Math.max((0.47 * h) / 1040, w / 3680, h / 2480);
+  const s0 = small ? w / 1850 : Math.max((0.47 * h) / 1040, w / 3680, h / 2480);
   if (stay === true && document.body.classList.contains("moved")) a = keep(a);
   else {
     a = keep({
       s: s0,
-      x: (small ? 0.62 : 0.58) * w - HQ[0] * s0,
+      x: (small ? 0.56 : 0.58) * w - HQ[0] * s0,
       y: small ? towerAt(s0) - TOPY * s0 : Math.max(h * 0.57 - HQ[1] * s0, 64 - TOPY * s0),
     });
     document.body.classList.remove("moved");

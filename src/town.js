@@ -101,9 +101,9 @@ function cell(x0, x1, y0, y1, i, j) {
 [...XL, ...XRT].forEach(([x0, x1], i) => [...YB, ...YF].forEach(([y0, y1], j) => { const n = LISTS().map((l) => l.length); cell(x0, x1, y0, y1, i, j); if (![[x0, y0], [x1, y0], [x0, y1], [x1, y1]].every(([x, y]) => seen0(x, y))) { LISTS().forEach((l, q) => (l.length = n[q])); REDO.push([x0, x1, y0, y1, i, j]); } }));
 // blocks of the projects: a clear plate, and one row of good shophouses as the quiet neighbour
 terr("y", -21, -58, 7, 2, { d: 9, lod: 2, sty: 1 });
-terr("y", 0, 33, 6, 1, { lod: 2, sty: 0 }); terr("y", -18.6, 27, 8, 1, { d: 9.6, lod: 2, sty: 2 });
+terr("y", 0, 45.2, 4, 1, { lod: 2, sty: 0 }); terr("y", -18.6, 27, 8, 1, { d: 9.6, lod: 2, sty: 2 });
 // trees: two even rows on the main road, but none in front of a project or the station
-for (let x = -196; x < 200; x += 7) { if ((x > 0 && x < 27) || (x > -54 && x < -32) || (x > -18 && x < -7) || (x > 50 && x < 98)) continue; rain(x, 2.4, 2.2, 4.6); if (x < -61) rain(x, 17, 2.3, 4.8); }
+for (let x = -196; x < 200; x += 7) { if ((x > 0 && x < 27) || (x > -54 && x < -32) || (x > -18 && x < -7) || (x > 32 && x < 46) || (x > 50 && x < 98)) continue; rain(x, 2.4, 2.2, 4.6); if (x < -61) rain(x, 17, 2.3, 4.8); }
 for (let x = 100; x < 200; x += 6) rain(x, 17, 2.3, 4.8);
 wood2(-59, -50, 18, 33, 4, 2.7); wood2(-49, -42, 18, 21.6, 4, 2.4); wood2(-58.6, -48, 50.4, 57, 3.8, 2.5);
 // the park: open lawn, trees in three loose groups and one line on the far side

@@ -48,6 +48,8 @@ function fest_sk() {
   { const a = -19.35, b = -4.65, z = 43.9; s += skRope([...scallop("y", b, a, b, z, 3, 1.7), ...scallop("x", b, a, b, z, 3, 1.7).reverse()], 11, 62); for (let i = 0; i <= 3; i++) { const u = a + ((b - a) * i) / 3; s += skTail(pt(u, b + 0.1, z), 2); if (i < 3) s += skTail(pt(b + 0.1, u, z), 2); } s += skMalai(pt(-14.6, -2.7, 3.7), 0.8); }
   // duck tower: a garland in its beak, flags on the roof line
   s += flags("y", -0.48, -50, -33.8, 17.4, 4) + flags("x", -33.76, -6.69, -0.48, 17.4, 2, 5) + skMalai([pt(-48.2, 1.4, 20.5)[0], pt(-48.2, 1.4, 20.5)[1] - 4], 1.9);
+  // secretfill: a jasmine rope round the roof, a garland on the shackle
+  s += skRope([...scallop("y", 0.35, 35.4, 44.8, 19.4, 3, 0.45), ...scallop("x", 44.9, -9.6, 0.2, 19.4, 3, 0.8).reverse()], 7, 40) + skTail(pt(44.9, 0.3, 19.3), 1.2) + skMalai(pt(40.1, -4.8, 25.7), 1.15);
   // robot: a swim ring on its waist and a garland on its neck
   { const l = [[14.5, -1.6], [14.7, -0.8], [15.5, -0.4], [23.4, -0.4], [24.2, -0.7], [24.5, -1.5], [24.5, -9.3], [24, -10]].map(([x, y]) => pt(x, y, 11.4)); s += line(l, skN("#b9443d"), 29) + line(l, skN("#fff8ea", 0.18), 26, ' style="stroke-linecap:butt"') + line(l, skN("#ec5f57", 0.12), 26, ' stroke-dasharray="34 34" style="stroke-linecap:butt"') + line(l.map(([a, b]) => [a, b - 7]), "#ffffff", 3.4, ' opacity=".55"'); s += skRope([...scallop("y", -1.55, 15.62, 23.2, 24.2, 1, 1.5), ...scallop("x", 23.2, -9.2, -1.6, 24.2, 1, 1.5).reverse()], 8, 40) + skTail(pt(23.2, -1.5, 24.2), 1.5); }
   // green dome: two ropes and a garland over the door
