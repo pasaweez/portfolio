@@ -15,7 +15,7 @@ out.people = await page.evaluate(async () => { const now = () => CITY.walks.flat
 await rec(); for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -80); await page.waitForTimeout(600); out.zoomFrames = await stat(); out.afterWheel = await cam(); await page.screenshot({ path: "SHOTS/" + "zoomed.png" });
 await page.click("#zo"); out.afterMinus = await cam(); await page.keyboard.press("ArrowLeft"); out.afterArrow = await cam();
 await page.click("#reset"); out.afterReset = await cam();
-const p = await page.evaluate(() => { const r = document.getElementById("tower").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * .5]; });
+const p = await page.evaluate(async () => { for (let i = 0; i < 3; i++) await new Promise(requestAnimationFrame); /* the city moves in the next frame */ const r = document.getElementById("tower").getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height * .5]; });
 await rec(); await page.mouse.click(p[0], p[1]); await page.waitForFunction(() => t === 1 && location.hash === "#office" && room.style.pointerEvents === "", undefined, { timeout: 8000 }); out.roomFrames = await stat();
 out.things = "";
 for (const id of ["me","projects","process","tools","pukpui","inlay","zen","books","window","talk"]) {
