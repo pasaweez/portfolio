@@ -1,12 +1,13 @@
 # portfolio
 
-My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.helix-code-labs.com). Each building with a label is something I made. The tall one is my office: click it and it opens into a room.
+My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.helix-code-labs.com). Each building with a label is something I made: click it to read about the project. The tall one is my office: click it and it opens into a room.
 
 ![The city at New Year, Chinese New Year, Songkran and Halloween](docs/festivals.webp)
 
 - **Light follows your clock.** Morning, day, evening and night, each with its own shadows.
 - **The city dresses up.** Six festivals: New Year, Chinese New Year, Songkran, Halloween, Loy Krathong and Christmas.
 - **It moves.** Cars, boats and trains pass behind trees and buildings.
+- **Projects keep themselves up to date.** The README and the latest version come from GitHub when you open a project.
 - **No 3D engine and no framework.** Code draws every wall, tree and train as SVG. The page is one HTML file.
 
 ![Morning, day, evening, and a Christmas night](docs/times.webp)
@@ -23,6 +24,8 @@ FAST=1 zsh build.sh   # only the plain city by day and night, about 15 seconds
 
 Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`am`, `day`, `pm`, `night`) to pick a look.
 
+The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 15. To build more often, set `GH_TOKEN`.
+
 I build on macOS. I did not test other systems.
 
 ## How it works
@@ -31,6 +34,7 @@ I build on macOS. I did not test other systems.
 2. Each thing in the city has a 3D box. `settle()` in `src/lib.js` sorts the boxes from back to front, and reports a clash when two boxes overlap.
 3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles and makes the night version.
 4. The page holds a tiny blurred city, so a slow network shows something in the first seconds. Then the real picture loads, and sharp tiles load only for the part on the screen.
+5. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
 
 | File | What it draws |
 |---|---|
@@ -41,11 +45,11 @@ I build on macOS. I did not test other systems.
 | `src/fest*.js`, `src/xmas.js` | Festivals |
 | `src/room.js` | The office |
 | `src/page.js` | The page: text, project list, and festival dates |
-| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `office.js`, `menu.js`, and `page.css` |
+| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
 
 ## Add something
 
-- **A project:** draw the building in `src/hero.js` with `place()`, then add one line to `PROJECTS` in `src/page.js`.
+- **A project:** draw the building in `src/hero.js` with `place()`, then add one line to `PROJECTS` in `src/page.js`. The name must be a public repo of mine. The app link is the "Website" field of the repo on GitHub.
 - **A thing in the office:** draw it in `src/room.js` with `add("id|Label", ...)`, then add its text to `PANELS` and its link to the room menu, both in `src/page.js`.
 - **A festival date:** Chinese New Year and Loy Krathong follow the moon. Add a line to `MOON` in `src/page.js` each year.
 
@@ -53,11 +57,11 @@ The build stops when two things overlap, a project or a thing has no text, or a 
 
 ## Test
 
-`zsh test.sh` serves `dist/` on your computer and runs browser tests: links, drag, zoom, speed, the menu, dates, and phone sizes. It exits with an error when one fails. It needs the `ego-browser` CLI, which I use on my computer.
+`zsh test.sh` serves `dist/` on your computer and runs browser tests: links, drag, zoom, speed, the menu, dates, the project panel, and phone sizes. It exits with an error when one fails. It needs the `ego-browser` CLI, which I use on my computer.
 
 ## Deploy
 
-The site is static files, so any web server can serve `dist/`. It runs on my home server now, and will move to Cloudflare Workers: `npx wrangler deploy` sends `dist/`.
+The site is static files, so any web server can serve `dist/`. If your server sends a Content-Security-Policy, allow `https://api.github.com` in `connect-src` and `https://raw.githubusercontent.com` in `img-src`. It runs on my home server now, and will move to Cloudflare Workers: `npx wrangler deploy` sends `dist/`.
 
 ## Credits
 
