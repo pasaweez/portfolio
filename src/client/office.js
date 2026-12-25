@@ -6,6 +6,7 @@ function to(v, jump) {
     t = v;
     document.body.classList.remove("busy");
     draw();
+    sharp();
     return Promise.resolve();
   }
   document.body.classList.add("busy");
@@ -19,6 +20,7 @@ function to(v, jump) {
       if (t !== v) raf = requestAnimationFrame(step);
       else {
         document.body.classList.remove("busy");
+        sharp();
         ok();
       }
     })(n);

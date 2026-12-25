@@ -18,8 +18,9 @@ const city = $("city"),
   wash = $("wash"),
   mainEl = document.querySelector("main"),
   pins = [...document.querySelectorAll(".pin")];
-let a,
-  b,
+let a, // the camera over the city
+  b, // the camera when the room is open
+  cam, // where the city is drawn now
   base,
   t = 0,
   raf = 0;
@@ -55,6 +56,16 @@ function measure(stay) {
       ? top + (h - top - (B[3] - B[2]) * f) * 0.35 - B[2] * f
       : top + (h - top - 24) / 2 - ((B[2] + B[3]) / 2) * f;
   b = { s, x: rx + RO[0] * f - AT[0] * s, y: ry + RO[1] * f - AT[1] * s };
+  // behind the open room the city stays small, so the streets show on every side, and big enough to fill the screen
+  const cx = b.x + AT[0] * s,
+    cy = b.y + AT[1] * s;
+  b.city = Math.max(
+    small ? 0.27 : 0.46,
+    cx / (AT[0] - V.x),
+    (w - cx) / (V.x + V.w - AT[0]),
+    cy / (AT[1] - V.y),
+    (h - cy) / (V.y + V.h - AT[1]),
+  );
   size();
   room.setAttribute("width", R[0] * f);
   room.setAttribute("height", R[1] * f);
@@ -111,7 +122,7 @@ const TX = 8,
   TY = 6,
   tiles = new Map(),
   TOPTILE = Math.floor(((HQ[0] - V.x) / V.w) * TX) + "-" + Math.floor(((TOPY + 150 - V.y) / V.h) * TY); // the tile with the tower top stays loaded, for the move into the room
-function sharp(c = a) {
+function sharp(c = cam) {
   if (document.body.classList.contains("wait")) return; // the whole city first
   const w = V.w / TX,
     h = V.h / TY,
@@ -180,9 +191,11 @@ function draw() {
     k = (s - a.s) / (b.s - a.s),
     x = a.x + (b.x - a.x) * k,
     y = a.y + (b.y - a.y) * k,
-    z = s / base,
+    c = a.s * Math.pow(b.city / a.s, ease(part(t, 0.08, 0.6))), // the room grows more than the city, around the same point
     up = ease(part(t, 0.1, 0.62));
-  const tr = (dy) => "translate(" + (x + V.x * s) + "px," + (y + (V.y + dy) * s) + "px) scale(" + z + ")";
+  cam = { s: c, x: x + AT[0] * (s - c), y: y + AT[1] * (s - c) };
+  const tr = (dy) =>
+    "translate(" + (cam.x + V.x * c) + "px," + (cam.y + (V.y + dy) * c) + "px) scale(" + c / base + ")";
   city.style.transform = map.style.transform = move.style.transform = cars.style.transform = tr(0);
   lid.style.transform = tr(-LIFT * up);
   lid.style.opacity = 1 - part(t, 0.26, 0.5);
@@ -194,7 +207,6 @@ function draw() {
     "translate(" + (x + AT[0] * s - RO[0] * m) + "px," + (y + AT[1] * s - RO[1] * m) + "px) scale(" + m / room.f + ")";
   back.style.opacity = part(t, 0.62, 0.9);
   $("edge").style.opacity = part(t, 0.66, 0.92);
-  city.style.visibility = move.style.visibility = cars.style.visibility = t >= 1 ? "hidden" : "";
   wash.style.opacity = 1 - part(t, 0.45, 0.8);
   mist.style.opacity = 1 - part(t, 0, 0.3);
   map.style.visibility = t > 0 ? "hidden" : "";
