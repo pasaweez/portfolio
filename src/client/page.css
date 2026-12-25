@@ -282,7 +282,8 @@ body.busy .pin {
 #ctl .sym {
   font-size: 21px;
 }
-body:not(.moved) #reset {
+body:not(.moved) #reset,
+#reset svg {
   display: none;
 }
 body.in #ctl,
@@ -754,10 +755,6 @@ cite {
     font-size: 12px;
     padding: 4px 8px;
   }
-  #ctl {
-    right: 16px;
-    bottom: 16px;
-  }
   dialog {
     margin: auto auto 0;
     width: 100%;
@@ -854,11 +851,6 @@ body.busy #fest {
     margin: 0;
   }
 }
-@media (max-width: 379px) {
-  body.moved #fest {
-    display: none;
-  }
-}
 body:not(.xmas) .xm,
 body:not(.night) .nt,
 body.night #room [fill="#fff3d0"] {
@@ -910,12 +902,6 @@ body.night .go a:hover {
   display: block;
   margin: auto;
 }
-@media (max-width: 700px) {
-  #mode {
-    right: 16px;
-    top: 8px;
-  }
-}
 body.still * {
   transition: none !important;
 }
@@ -947,24 +933,44 @@ body.wait #move,
 body.wait #lid {
   visibility: hidden;
 }
-/* on phones the zoom buttons wait for the first drag, so they do not cover a label. Two fingers always zoom */
-@media (max-width: 700px) {
-  body:not(.moved) #zi,
-  body:not(.moved) #zo {
+/* on phones nothing stays at the bottom while the visitor looks around. Two fingers or a double tap zoom,
+   the button at the top opens the festivals, and the small button under it goes back to the start */
+@media (max-width: 700px), (pointer: coarse) and (max-height: 500px) {
+  #zi,
+  #zo,
+  body.moved #fest {
     display: none;
   }
-}
-@media (max-width: 359px) {
-  #home p {
-    font-size: 15px;
-    line-height: 1.4;
+  #mode {
+    right: 16px;
+    top: 8px;
   }
-  /* only the festival name shows. A screen reader still reads the rest */
+  #ctl {
+    right: 16px;
+    top: 60px;
+    bottom: auto;
+  }
+  #ctl #reset {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+  #reset svg {
+    display: block;
+    margin: auto;
+  }
+  #reset span,
   #fest span {
     position: absolute;
     width: 1px;
     height: 1px;
     overflow: hidden;
     clip-path: inset(50%);
+  }
+}
+@media (max-width: 359px) {
+  #home p {
+    font-size: 15px;
+    line-height: 1.4;
   }
 }
