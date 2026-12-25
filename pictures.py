@@ -1,10 +1,31 @@
-# cuts the 2x picture into tiles and saves the small whole picture. usage: pictures.py <dir> <name, such as -xmas-am> [night: also make the night one]
-import sys, os
+# cuts the 2x picture into tiles in two sizes and saves the small whole picture. usage: pictures.py <dir> <name, such as -xmas-am> [night: also make the night one]
+# pictures.py <dir> sheet <name>: packs the shape of a mostly empty picture into one small sheet
+# pictures.py <dir> over <name>: cuts a festival into the same tiles, without the empty ones
+import sys, os, json
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image, ImageFilter
 Image.MAX_IMAGE_PIXELS = None
-TX, TY, K = 8, 6, .35 # same tiles as page.js. K: the small picture is 0.7 of the city's own size
+TX, TY, K = 8, 6, .25 # same tiles as client/city.js. K: the small picture has half the size of the city's own units
+if sys.argv[2] == "sheet":
+    D, N = sys.argv[1], sys.argv[3]; im = Image.open(f"{D}/{N}.png").getchannel("A"); W, H = im.size; full = np.asarray(im)
+    assert full.min() == 0 and full.any(), f"{N} is empty or has a background"
+    C, P, COLS = 100, 2, 16 # a part is 100 units wide with 2 units around it, 16 parts in a row. Same in client/city.js
+    NX = -(-W//C); keep = [j*NX+i for j in range(-(-H//C)) for i in range(NX) if (full[j*C:(j+1)*C, i*C:(i+1)*C] > 8).any()]
+    B = C + 2*P; o = Image.new("L", (B*COLS, B*-(-len(keep)//COLS)))
+    for n, k in enumerate(keep): x, y = k%NX*C, k//NX*C; o.paste(im.crop((x-P, y-P, x+C+P, y+C+P)), (n%COLS*B, n//COLS*B))
+    Image.merge("RGBA", [Image.new("L", o.size)]*3 + [o]).save(f"{D}/{N}.webp", quality=80, method=4); os.makedirs(f"{D}/parts", exist_ok=True); json.dump(keep, open(f"{D}/parts/{N}.json", "w"))
+    print(f"{N}.webp", os.path.getsize(f"{D}/{N}.webp")//1024, "KB,", len(keep), "parts,", o.width*o.height*4//1000000, "MB in memory"); sys.exit()
+if sys.argv[2] == "over":
+    D, N = sys.argv[1], sys.argv[3]; big = Image.open(f"{D}/{N}.png").convert("RGBA"); W, H = big.size; A = np.asarray(big.getchannel("A")); assert A.min() == 0 and A.any(), f"{N} is empty or has a background"
+    big.resize((round(W*K), round(H*K)), Image.BOX).save(f"{D}/base-{N}.webp", quality=83, method=4); keep = []
+    for m in ("tiles", "mid", "parts"): os.makedirs(f"{D}/{m}" + ("" if m == "parts" else "-" + N), exist_ok=True)
+    for i in range(TX):
+        for j in range(TY):
+            b = (W*i//TX, H*j//TY, W*(i+1)//TX, H*(j+1)//TY)
+            if A[b[1]:b[3], b[0]:b[2]].max() < 3: continue
+            t = big.crop(b); keep.append(f"{i}-{j}"); t.save(f"{D}/tiles-{N}/{i}-{j}.webp", quality=83, method=3); t.resize((t.width//2, t.height//2), Image.BOX).save(f"{D}/mid-{N}/{i}-{j}.webp", quality=83, method=3)
+    json.dump(keep, open(f"{D}/parts/{N}.json", "w")); print(N, len(keep), "tiles"); sys.exit()
 D, V = sys.argv[1], sys.argv[2]; big = Image.open(f"{D}/city{V}-2.png").convert("RGB"); W, H = big.size; half = big.resize((round(W*K), round(H*K)), Image.LANCZOS)
 NT = np.array([.25, .31, .5], np.float32) # same as fest.js
 def night(im, k): # warm windows stay lit and glow, the rest turns blue
@@ -18,11 +39,13 @@ sets = [(V, lambda im, k: im)] + ([(V + "-night", night)] if len(sys.argv) > 3 e
 def one(k):
     n, f, i, j = k; x0, y0, x1, y1 = W*i//TX, H*j//TY, W*(i+1)//TX, H*(j+1)//TY; p = 64; X, Y = max(0, x0-p), max(0, y0-p)
     f(big.crop((X, Y, min(W, x1+p), min(H, y1+p))), 2).crop((x0-X, y0-Y, x1-X, y1-Y)).save(f"{D}/tiles{n}/{i}-{j}.webp", quality=81, method=4)
+def mid(k): # the same tile at half the size
+    n, i, j = k; t = Image.open(f"{D}/tiles{n}/{i}-{j}.webp"); t.resize((t.width//2, t.height//2), Image.LANCZOS).save(f"{D}/mid{n}/{i}-{j}.webp", quality=83, method=4)
 os.makedirs(f"{D}/blur", exist_ok=True)
 for n, f in sets:
-    os.makedirs(f"{D}/tiles{n}", exist_ok=True); im = f(half, .7); im.save(f"{D}/city{n}.webp", quality=83, method=5)
+    os.makedirs(f"{D}/tiles{n}", exist_ok=True); os.makedirs(f"{D}/mid{n}", exist_ok=True); im = f(half, .5); im.save(f"{D}/base{n}.webp", quality=83, method=5)
     im.resize((96, round(96*im.height/im.width)), Image.LANCZOS).save(f"{D}/blur/city{n}.webp", quality=50, method=6) # goes inside the page, see build.sh
-with ThreadPoolExecutor(8) as x: list(x.map(one, [(n, f, i, j) for n, f in sets for i in range(TX) for j in range(TY)]))
+with ThreadPoolExecutor(8) as x: list(x.map(one, [(n, f, i, j) for n, f in sets for i in range(TX) for j in range(TY)])); list(x.map(mid, [(n, i, j) for n, _ in sets for i in range(TX) for j in range(TY)]))
 for n, _ in sets:
     t = [os.path.getsize(f"{D}/tiles{n}/{i}-{j}.webp") for i in range(TX) for j in range(TY)]
-    print(f"city{n}.webp", os.path.getsize(f"{D}/city{n}.webp")//1024, "KB, tiles", len(t), "files, largest", max(t)//1024, "KB, all", sum(t)//1024, "KB")
+    print(f"base{n}.webp", os.path.getsize(f"{D}/base{n}.webp")//1024, "KB, tiles", len(t), "files, largest", max(t)//1024, "KB, all", sum(t)//1024, "KB")

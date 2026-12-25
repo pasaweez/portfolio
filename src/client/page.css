@@ -1,4 +1,4 @@
-/* The look of the page. The build writes --day, --night, --train-*, --station-* and --ride-* (page.js) */
+/* The look of the page. The build writes --day and --night (page.js) */
 :root {
   --mist: var(--day);
   --room: #cddad6;
@@ -40,6 +40,13 @@ a {
   max-width: none;
 }
 #city,
+#hitmap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+#city,
 #lid {
   pointer-events: none;
 }
@@ -67,48 +74,6 @@ a {
 body.moved #mist i {
   opacity: 0;
 }
-#city img {
-  position: absolute;
-  display: block;
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-#move {
-  pointer-events: none;
-}
-#move img {
-  position: absolute;
-  left: var(--train-x);
-  top: var(--train-y);
-  width: var(--train-w);
-  height: var(--train-h);
-  animation: ride 98s linear infinite;
-  will-change: transform;
-}
-#move img:nth-of-type(2) {
-  animation-delay: -33s;
-}
-#move img:nth-of-type(3) {
-  animation-delay: -66s;
-}
-#move b img {
-  left: var(--station-x);
-  top: var(--station-y);
-  width: var(--station-w);
-  height: var(--station-h);
-  animation: none;
-  will-change: auto;
-}
-@keyframes ride {
-  from {
-    transform: translate(var(--ride-from-x), var(--ride-from-y));
-  }
-  to {
-    transform: translate(var(--ride-to-x), var(--ride-to-y));
-  }
-}
 main {
   position: fixed;
   inset: 0;
@@ -124,31 +89,6 @@ main {
 body.drag,
 body.drag * {
   cursor: grabbing !important;
-}
-#cars {
-  pointer-events: none;
-}
-#cars img {
-  position: absolute;
-  display: block;
-}
-#cars > img {
-  left: 0;
-  top: 0;
-  width: 100%;
-  height: 100%;
-}
-#cars img[hidden] {
-  display: none;
-}
-#cars i img {
-  animation: go linear infinite;
-  will-change: transform;
-}
-@keyframes go {
-  to {
-    transform: translate(calc(var(--u) * var(--dx)), calc(var(--u) * var(--dy)));
-  }
 }
 #wash {
   position: absolute;
@@ -832,7 +772,6 @@ body.night #mist {
 #fest:hover {
   background: #fff;
 }
-.deco[hidden],
 #fest[hidden],
 body.in #fest,
 body.busy #fest {
@@ -909,27 +848,12 @@ body.still * {
   * {
     transition: none !important;
   }
-  #move > img {
-    animation: none;
-    transform: translate(var(--ride-rest-x), var(--ride-rest-y));
-  }
-  #move > img + img {
-    display: none;
-  }
-  #cars i img {
-    animation-play-state: paused;
-  }
 }
 /* until the city picture is here */
-#city {
-  background-size: 100% 100%;
-}
 body.wait #city {
   filter: blur(10px);
 }
 body.still :is(.pin, .tip-home),
-body.wait #cars,
-body.wait #move,
 body.wait #lid {
   visibility: hidden;
 }

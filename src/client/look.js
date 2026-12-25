@@ -33,16 +33,58 @@ const want = () => [
 ];
 let TM = "",
   FS = "",
-  ART = "";
-const deco = new Image();
-function art(tm, fs) {
+  ART = "",
+  base = null, // the whole city, small
+  art = {}; // the other pictures of this look: name -> { u, img }
+// one picture. When it fails it is asked for again, up to 6 times. With `flat` it comes as plain pixels that can be freed
+async function load(u, flat) {
+  for (let n = 0; n < 7; n++)
+    try {
+      const i = new Image();
+      i.src = u + (n ? "?" + n : "");
+      await i.decode();
+      return flat ? await createImageBitmap(i) : i;
+    } catch {
+      await new Promise((r) => setTimeout(r, (n + 1) * 1500));
+    }
+  return null;
+}
+const free = (p) => (p?.close ? p.close() : p?.getContext && (p.width = 0));
+// one part of the city ("base", or a tile such as "mid/3-2") with its festival painted on it
+async function piece(kind, k, [tm, fs]) {
+  const f = "fest-" + (fs || "plain") + (tm === "night" ? "-night" : ""),
+    on = (fs || tm === "night") && (!k || CITY.parts[f].includes(k)),
+    end = (k && "/" + k) + ".webp",
+    [img, over] = await Promise.all([
+      load(kind + (fs === "xmas" ? "-xmas" : "") + SFX[tm] + end, true),
+      on && load(kind + "-" + f + end, true),
+    ]);
+  if (!on || !img) return img;
+  const c = document.createElement("canvas"),
+    g = c.getContext("2d");
+  c.width = img.width;
+  c.height = img.height;
+  g.drawImage(img, 0, 0);
+  if (over) g.drawImage(over, 0, 0, c.width, c.height);
+  free(img);
+  free(over);
+  return c;
+}
+// the other pictures of a look. A picture that the city has already is used again
+async function dress(tm, fs) {
   const A = fs === "xmas" ? "-xmas" : "",
     n = tm === "night" ? "-night" : "",
-    l = [...document.querySelectorAll("[data-n]")].map((e) => [
-      e,
-      e.id === "pic" ? "city" + A + SFX[tm] + ".webp" : e.dataset.n + A + n + ".svg",
-    ]);
-  return fs || n ? [...l, [deco, "fest-" + (fs || "plain") + n + ".svg"]] : l;
+    want = { "mask-a": "mask-a" + A + ".webp", "mask-b": "mask-b" + A + ".webp" };
+  if (fs || n) want["mask-fest"] = "mask-fest-" + (fs || "plain") + n + ".webp";
+  for (const k of ["roof", "station", "train", ...Object.keys(CITY.vehicles).map((v) => "v-" + v)]) want[k] = k + A + n + ".svg";
+  const all = await Promise.all(
+    Object.entries(want).map(async ([k, u]) => {
+      if (art[k]?.u === u) return [k, art[k]];
+      const img = await load(u);
+      return [k, img && { u, of: u.split(".")[0], img }];
+    }),
+  );
+  return Object.fromEntries(all.filter(([, p]) => p));
 }
 function skin([tm, fs]) {
   TM = tm;
@@ -51,41 +93,10 @@ function skin([tm, fs]) {
   const c = document.body.classList;
   for (const k of ["am", "pm", "night"]) c.toggle(k, k === tm);
   c.toggle("xmas", !!ART);
-  deco.hidden = !fs && tm !== "night";
-  for (const [e, u] of art(tm, fs))
-    if (e.getAttribute("src") !== u) {
-      e.tries = 0;
-      if (e.id !== "pic") e.fetchPriority = "low"; // the city comes first
-      e.src = u;
-    }
 }
-// a picture that fails is asked for again, up to 6 times
-addEventListener(
-  "error",
-  (e) => {
-    const i = e.target,
-      u = i.tagName === "IMG" && (i.dataset.n || i === deco) && i.getAttribute("src");
-    if (!u || (i.tries = (i.tries || 0) + 1) > 6) return;
-    setTimeout(() => {
-      if (i.getAttribute("src") === u) i.src = u.split("?")[0] + "?" + i.tries;
-    }, i.tries * 1500);
-  },
-  true,
-);
-deco.alt = "";
-deco.className = "deco";
-document.getElementById("cars").append(deco);
 skin(want());
 // a slow network: show the blurred city at once, and everything else when the real picture is here
-const cityEl = document.getElementById("city"),
-  pic = document.getElementById("pic");
 document.body.classList.add("wait");
-cityEl.style.backgroundImage = `url(${CITY.blur[ART + SFX[TM]] || ""})`;
-pic.addEventListener(
-  "load",
-  () => {
-    document.body.classList.remove("wait");
-    cityEl.style.backgroundImage = "";
-  },
-  { once: true },
-);
+const blur = new Image();
+blur.src = CITY.blur[ART + SFX[TM]] || "";
+const firstBase = piece("base", "", [TM, FS]);

@@ -10,15 +10,21 @@ node $O/build.mjs "$@" || exit 1
 shot() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/city$1.svg' style='display:block;width:6000px'>" > $T/a.html
   $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=2 --timeout=30000 --screenshot=$O/city$1-2.png "file://$T/a.html" 2>$T/log || { tail -5 $T/log; return 1 }
   uv run --no-project --with pillow,numpy python -I $D/pictures.py $O "$1" $2 }
+clear_() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/$1.svg' style='display:block;width:6000px'>" > $T/a.html
+  $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=$2 --default-background-color=00000000 --timeout=30000 --screenshot=$O/$1.png "file://$T/a.html" 2>$T/log || { tail -5 $T/log; return 1 }
+  uv run --no-project --with pillow,numpy python -I $D/pictures.py $O $3 $1 }
 P=(); done_() { for p in $P; do wait $p || { print "A picture failed. The site was not written."; exit 1 }; done; P=() }
 shot "" night & P+=($!); [[ -n $FAST ]] || { shot -xmas night & P+=($!) }; done_
 if [[ -z $FAST ]]; then shot -am & P+=($!); shot -pm & P+=($!); done_; shot -xmas-am & P+=($!); shot -xmas-pm & P+=($!); done_; fi
+# what lies over the city: the shapes that hide vehicles, and the festivals. A few at a time
+for f in $O/mask-*.svg(:t:r); do clear_ $f 1 sheet & P+=($!); [[ $#P -lt 5 ]] || done_; done; done_
+for f in $O/fest-${FAST:+plain-}*.svg(:t:r); do clear_ $f 2 over & P+=($!); [[ $#P -lt 4 ]] || done_; done; done_
 # the page shows a tiny blurred city until the real picture arrives
-node -e 'const fs=require("fs"),o=process.argv[1],b={};for(const f of fs.readdirSync(o+"/blur"))b[f.slice(4,-5)]="data:image/webp;base64,"+fs.readFileSync(o+"/blur/"+f,"base64");const p=o+"/index.html",s=fs.readFileSync(p,"utf8"),t=s.replace("\"blur\":{}",()=>"\"blur\":"+JSON.stringify(b));if(s===t)throw new Error("no place for the blurred city");fs.writeFileSync(p,t)' $O || exit 1
+node -e 'const fs=require("fs"),o=process.argv[1],b={};for(const f of fs.readdirSync(o+"/blur"))b[f.slice(4,-5)]="data:image/webp;base64,"+fs.readFileSync(o+"/blur/"+f,"base64");const p=o+"/index.html",s=fs.readFileSync(p,"utf8"),t=s.replace("\"blur\":{}",()=>"\"blur\":"+JSON.stringify(b)).replace("\"parts\":{}",()=>"\"parts\":"+JSON.stringify(Object.fromEntries(fs.readdirSync(o+"/parts").map((f)=>[f.slice(0,-5),JSON.parse(fs.readFileSync(o+"/parts/"+f))]))));if(!t.includes("base64")||t.includes("\"parts\":{}"))throw new Error("no place for the blurred city or the parts");fs.writeFileSync(p,t)' $O || exit 1
 # the README and the facts of each project, for a visitor who gets no answer from GitHub. Set GH_TOKEN when you build often
 node -e 'const fs=require("fs"),o=process.argv[1],c={},t=process.env.GH_TOKEN,ask=async(p,h)=>{const r=await fetch("https://api.github.com/"+p,{headers:{accept:h?"application/vnd.github.html":"application/vnd.github+json",...(t&&{authorization:"Bearer "+t})}});if(!r.ok)throw new Error(`GitHub said ${r.status} for ${p}`);return h?r.text():r.json()};Promise.all(fs.readFileSync(o+"/projects.txt","utf8").split("\n").map(async(id)=>{const p="repos/pasaweez/"+id,[r,l,m]=await Promise.all([ask(p),ask(p+"/releases?per_page=1"),ask(p+"/readme",1)]);c[p]={homepage:r.homepage,default_branch:r.default_branch};c[p+"/releases?per_page=1"]=l.map((x)=>({tag_name:x.tag_name}));c[p+"/readme"]=m})).then(()=>fs.writeFileSync(o+"/gh.json",JSON.stringify(c)),(e)=>{console.error(e.message);process.exit(1)})' $O || exit 1
 # the big source drawings stay in out/. The site gets only what the page loads
-rsync -a --exclude='city.svg' --exclude='city-am.svg' --exclude='city-pm.svg' --exclude='city-xmas*.svg' --include='tiles*/' --include='tiles*/*.webp' --include='*.webp' --include='*.svg' --include='index.html' --include='gh.json' --exclude='*' $O/ $D/dist/ || exit 1
+rsync -a --exclude='city*.svg' --exclude='mask*.svg' --exclude='fest*.svg' --include='tiles*/' --include='mid*/' --include='tiles*/*.webp' --include='mid*/*.webp' --include='*.webp' --include='*.svg' --include='index.html' --include='gh.json' --exclude='*' $O/ $D/dist/ || exit 1
 cp $D/assets/share.jpg $D/dist/
 [[ -z $FAST ]] || print 'Only the plain city by day and night. Open dist/index.html?theme=plain&time=day, and do not publish this one'
 print "dist/ has $(find $D/dist -type f | wc -l | tr -d ' ') files, $(du -sh $D/dist | cut -f1)"

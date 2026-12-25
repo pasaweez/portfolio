@@ -16,31 +16,30 @@ async function change() {
     my = ++turn;
   say();
   if (n[0] === TM && n[1] === FS) return;
-  const ok = await Promise.all(
-    [...new Set(art(...n).map(([, u]) => u))].map((u) => {
-      const i = new Image();
-      i.src = u;
-      return i.decode().then(
-        () => true,
-        () => !u.startsWith("city"),
-      );
-    }),
-  );
-  if (my !== turn) return;
-  if (ok.includes(false)) {
-    setTimeout(() => {
-      if (my === turn) change();
-    }, 3000);
+  const [city2, art2] = await Promise.all([piece("base", "", n), dress(...n)]);
+  if (my !== turn || !city2) {
+    free(city2);
+    // no city picture: keep the old city and try again
+    if (my === turn)
+      setTimeout(() => {
+        if (my === turn) change();
+      }, 3000);
     return;
-  } // no city picture: keep the old city and try again
-  const old = [TM, ART].join();
-  skin(n);
-  if (old !== [TM, ART].join()) {
-    for (const e of tiles.values()) e.remove();
-    tiles.clear();
-    sharp();
   }
+  wear(n, city2, art2);
+}
+function wear(n, city2, art2) {
+  if (base !== city2) {
+    free(base);
+    base = city2;
+    dropTiles(true);
+  }
+  for (const [k, p] of Object.entries(art)) if (art2[k] !== p) free(p.art);
+  art = art2;
+  skin(n);
+  if (art.roof) lid.src = art.roof.u;
   draw();
+  sharp();
 }
 look.onchange = (e) => {
   PICK[e.target.name] = e.target.value;
@@ -54,4 +53,16 @@ look.onchange = (e) => {
 };
 look.onsubmit = (e) => e.preventDefault();
 say();
+// the first look: the city as soon as it is here, then the rest
+(async () => {
+  const n = [TM, FS];
+  for (let first = firstBase; !base; first = piece("base", "", n)) {
+    const p = await first;
+    if (base) free(p); // the visitor picked another look, and that one was faster
+    else if (p) wear(n, p, {});
+  }
+  document.body.classList.remove("wait");
+  const more = await dress(...n);
+  if (TM === n[0] && FS === n[1]) wear(n, base, more);
+})();
 setInterval(change, 60000);

@@ -1,27 +1,24 @@
-// The camera: where the city is, how it moves, and which sharp tiles load.
+// The camera: where the city is and how it moves.
 const { view: V, tower: HQ, officeAt: AT, roomAt: RO, roomSize: R, labels: PINS, towerTop: TOPY } = CITY,
   M = 19 / 64,
   B = [256, 1280, 130, 892],
   LIFT = 230;
 const $ = (i) => document.getElementById(i);
-skin([TM, FS]);
 const city = $("city"),
   lid = $("lid"),
   room = $("room"),
   back = $("back"),
   mist = $("mist"),
   map = $("hitmap"),
+  spot = $("spots"),
   tipH = document.querySelector(".tip-home"),
   tip = $("tip"),
-  move = $("move"),
-  cars = $("cars"),
   wash = $("wash"),
   mainEl = document.querySelector("main"),
   pins = [...document.querySelectorAll(".pin")];
 let a, // the camera over the city
   b, // the camera when the room is open
   cam, // where the city is drawn now
-  base,
   t = 0,
   raf = 0;
 // phones: the tower top sits under the text, and a short screen moves the city up so the lowest label stays on the screen
@@ -46,8 +43,6 @@ function measure(stay) {
     });
     document.body.classList.remove("moved");
   }
-  base = a.s;
-
   const top = small ? 210 : 165,
     f = Math.min((w - (small ? 12 : 64)) / (B[1] - B[0]), (h - top - 28) / (B[3] - B[2]), 1.25),
     s = f / M;
@@ -66,19 +61,11 @@ function measure(stay) {
     cy / (AT[1] - V.y),
     (h - cy) / (V.y + V.h - AT[1]),
   );
-  size();
   room.setAttribute("width", R[0] * f);
   room.setAttribute("height", R[1] * f);
   room.f = f;
   draw();
   sharp();
-}
-function size() {
-  cars.style.setProperty("--u", base + "px");
-  for (const e of [city, lid, map, move, cars]) {
-    e.style.width = V.w * base + "px";
-    e.style.height = V.h * base + "px";
-  }
 }
 const least = () => Math.max(innerWidth / V.w, innerHeight / V.h);
 function keep(c) {
@@ -117,46 +104,6 @@ function slide(vx, vy) {
 }
 let later = 0,
   lastSharp = 0;
-// the whole city is one picture. When it is shown larger than that picture, sharp tiles load for the part on screen
-const TX = 8,
-  TY = 6,
-  tiles = new Map(),
-  TOPTILE = Math.floor(((HQ[0] - V.x) / V.w) * TX) + "-" + Math.floor(((TOPY + 150 - V.y) / V.h) * TY); // the tile with the tower top stays loaded, for the move into the room
-function sharp(c = cam) {
-  if (document.body.classList.contains("wait")) return; // the whole city first
-  const w = V.w / TX,
-    h = V.h / TY,
-    on = new Set([TOPTILE]);
-  if (c.s * devicePixelRatio > 0.77)
-    for (let i = 0; i < TX; i++)
-      for (let j = 0; j < TY; j++) {
-        const x = (V.x + i * w) * c.s + c.x,
-          y = (V.y + j * h) * c.s + c.y;
-        if (x < innerWidth && x + w * c.s > 0 && y < innerHeight && y + h * c.s > 0) on.add(i + "-" + j);
-      }
-  for (const [k, e] of tiles)
-    if (!on.has(k)) {
-      e.remove();
-      tiles.delete(k);
-    }
-  for (const k of on)
-    if (!tiles.has(k)) {
-      const [i, j] = k.split("-"),
-        e = new Image();
-      e.alt = "";
-      e.src = "tiles" + ART + SFX[TM] + "/" + k + ".webp";
-      e.style.cssText =
-        "left:" + (i * 100) / TX + "%;top:" + (j * 100) / TY + "%;width:" + 100 / TX + "%;height:" + 100 / TY + "%";
-      tiles.set(k, e);
-      e.decode().then(
-        () => {
-          if (tiles.get(k) === e) city.append(e);
-        },
-        () => tiles.delete(k),
-      );
-    }
-}
-pic.addEventListener("load", () => sharp(), { once: true });
 function view(c) {
   a = keep(c);
   document.body.classList.add("moved");
@@ -170,11 +117,6 @@ function view(c) {
   later = setTimeout(() => {
     if (t === 0) {
       sharp();
-      if (a.s !== base) {
-        base = a.s;
-        size();
-        draw();
-      }
     }
   }, 160);
 } // sharp again after a zoom
@@ -185,21 +127,34 @@ function zoom(f, x = innerWidth / 2, y = innerHeight / 2) {
 }
 const ease = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2),
   part = (v, p, q) => Math.min(1, Math.max(0, (v - p) / (q - p)));
+// where things are now. The screen follows in the next frame, all together
+let shown = null;
 function draw() {
   const e = ease(part(t, 0.08, 1)),
     s = a.s * Math.pow(b.s / a.s, e),
     k = (s - a.s) / (b.s - a.s),
     x = a.x + (b.x - a.x) * k,
     y = a.y + (b.y - a.y) * k,
-    c = a.s * Math.pow(b.city / a.s, ease(part(t, 0.08, 0.6))), // the room grows more than the city, around the same point
-    up = ease(part(t, 0.1, 0.62));
+    c = a.s * Math.pow(b.city / a.s, ease(part(t, 0.08, 0.6))); // the room grows more than the city, around the same point
   cam = { s: c, x: x + AT[0] * (s - c), y: y + AT[1] * (s - c) };
-  const tr = (dy) =>
-    "translate(" + (cam.x + V.x * c) + "px," + (cam.y + (V.y + dy) * c) + "px) scale(" + c / base + ")";
-  city.style.transform = map.style.transform = move.style.transform = cars.style.transform = tr(0);
-  lid.style.transform = tr(-LIFT * up);
+  shown = { s, x, y };
+  paintSoon();
+}
+function place() {
+  const { s, x, y } = shown,
+    c = cam.s,
+    [lx, ly, lw] = CITY.roof;
+  spot.setAttribute("transform", "translate(" + cam.x + " " + cam.y + ") scale(" + c + ")");
+  lid.style.transform =
+    "translate(" +
+    (cam.x + lx * c) +
+    "px," +
+    (cam.y + (ly - LIFT * ease(part(t, 0.1, 0.62))) * c) +
+    "px) scale(" +
+    (c * lw) / lid.width +
+    ")";
   lid.style.opacity = 1 - part(t, 0.26, 0.5);
-  lid.style.visibility = t > 0.6 ? "hidden" : "";
+  lid.style.visibility = t > 0 && t <= 0.6 ? "visible" : "hidden";
   const m = s * M,
     on = t > 0.09;
   room.style.visibility = on ? "visible" : "hidden";
