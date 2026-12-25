@@ -56,9 +56,8 @@ a {
   pointer-events: none;
   overflow: hidden;
   background:
-    linear-gradient(var(--day-e6) 0, var(--day-00) 15%), linear-gradient(0deg, var(--day-b3) 0, var(--day-00) 12%),
-    linear-gradient(90deg, var(--day-b3) 0, var(--day-00) 10%),
-    linear-gradient(270deg, var(--day-99) 0, var(--day-00) 10%);
+    linear-gradient(var(--day-80) 0, var(--day-00) 12%), linear-gradient(0deg, var(--day-80) 0, var(--day-00) 10%),
+    linear-gradient(90deg, var(--day-80) 0, var(--day-00) 8%), linear-gradient(270deg, var(--day-80) 0, var(--day-00) 8%);
 }
 #mist i {
   position: absolute;
@@ -69,9 +68,20 @@ a {
   border-radius: 90px;
   background: var(--mist);
   filter: blur(34px);
+  opacity: 0.3;
   transition: opacity 0.35s;
 }
-body.moved #mist i {
+/* the haze is thin, so each letter has its own light behind it */
+#home,
+header {
+  --glow: color-mix(in srgb, var(--mist) 90%, transparent);
+  text-shadow:
+    0 0 2px var(--mist),
+    0 0 5px var(--mist),
+    0 0 10px var(--glow),
+    0 0 18px var(--glow);
+}
+body.away #mist i {
   opacity: 0;
 }
 main {
@@ -190,6 +200,10 @@ body.pm #wash {
   border-top-color: var(--card);
   border-bottom: 0;
 }
+body:not(.away) :is(.pin, .tip-home).under:not(:focus-visible) {
+  opacity: 0;
+  pointer-events: none;
+}
 body.in .pin,
 body.busy .pin {
   opacity: 0;
@@ -266,7 +280,14 @@ body.busy #ctl {
 #off h2 {
   outline: none;
 }
-.hit {
+body.in main {
+  cursor: zoom-out;
+}
+#room > * {
+  cursor: default;
+}
+.hit,
+#room .hit {
   cursor: pointer;
   outline: none;
   transition: filter 0.15s;
@@ -317,7 +338,7 @@ h1 {
 }
 #home p {
   margin: 0 0 14px;
-  color: var(--soft);
+  color: color-mix(in srgb, var(--ink) 80%, var(--soft));
 }
 .links {
   display: flex;
@@ -330,7 +351,7 @@ h1 {
 }
 #off {
   top: 76px;
-  right: 32px;
+  max-width: calc(100% - 64px);
 }
 #off h2 {
   font-size: 24px;
@@ -359,7 +380,7 @@ h1 {
 }
 body:not(.in) #off,
 body.in #home,
-body.moved #home {
+body.away #home {
   opacity: 0;
   visibility: hidden;
 }
@@ -677,7 +698,7 @@ cite {
     --text: 215px;
   }
   #mist {
-    background: linear-gradient(var(--day-b3) 0, var(--day-80) 40px, var(--day-00) 80px);
+    background: linear-gradient(var(--day-80) 0, var(--day-00) 70px);
   }
   #mist i {
     left: 0;
@@ -689,7 +710,7 @@ cite {
     filter: none;
     -webkit-mask-image: var(--veil);
     mask-image: var(--veil);
-    --veil: linear-gradient(#000c, #000a 236px, #0000);
+    --veil: linear-gradient(#000 236px, #0000);
   }
   .pin {
     font-size: 12px;
@@ -733,14 +754,12 @@ body.night .links {
 }
 body.night #mist {
   background:
-    linear-gradient(var(--night-e6) 0, var(--night-00) 15%),
-    linear-gradient(0deg, var(--night-b3) 0, var(--night-00) 12%),
-    linear-gradient(90deg, var(--night-b3) 0, var(--night-00) 10%),
-    linear-gradient(270deg, var(--night-99) 0, var(--night-00) 10%);
+    linear-gradient(var(--night-80) 0, var(--night-00) 12%), linear-gradient(0deg, var(--night-80) 0, var(--night-00) 10%),
+    linear-gradient(90deg, var(--night-80) 0, var(--night-00) 8%), linear-gradient(270deg, var(--night-80) 0, var(--night-00) 8%);
 }
 @media (max-width: 700px) {
   body.night #mist {
-    background: linear-gradient(var(--night-b3) 0, var(--night-80) 40px, var(--night-00) 80px);
+    background: linear-gradient(var(--night-80) 0, var(--night-00) 70px);
   }
 }
 #fest {

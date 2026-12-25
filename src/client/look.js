@@ -41,7 +41,7 @@ async function load(u, flat) {
   for (let n = 0; n < 7; n++)
     try {
       const i = new Image();
-      i.src = u + (n ? "?" + n : "");
+      i.src = u + "?" + CITY.build + (n ? "-" + n : "");
       await i.decode();
       return flat ? await createImageBitmap(i) : i;
     } catch {
@@ -74,7 +74,7 @@ async function piece(kind, k, [tm, fs]) {
 async function dress(tm, fs) {
   const A = fs === "xmas" ? "-xmas" : "",
     n = tm === "night" ? "-night" : "",
-    want = { "mask-a": "mask-a" + A + ".webp", "mask-b": "mask-b" + A + ".webp" };
+    want = Object.fromEntries(["a", "b", "w0", "w1", "w2"].map((k) => ["mask-" + k, "mask-" + k + A + ".webp"]));
   if (fs || n) want["mask-fest"] = "mask-fest-" + (fs || "plain") + n + ".webp";
   for (const k of ["roof", "station", "train", ...Object.keys(CITY.vehicles).map((v) => "v-" + v)]) want[k] = k + A + n + ".svg";
   const all = await Promise.all(

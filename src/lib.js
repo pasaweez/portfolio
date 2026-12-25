@@ -1,6 +1,7 @@
 // One test corner. 1 unit = 1 m. x runs right-down, y runs left-down, z is up.
 // Camera, solids and shading come from the anatomy kit (MIT).
 import { writeFileSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import * as K from "../vendor/anatomy/iso-kit.mjs";
 
 const VX = -2230, VY = -2250, W = 6000, H = 5300; let PX = 19;

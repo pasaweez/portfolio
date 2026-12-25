@@ -72,6 +72,10 @@ addEventListener("keydown", (e) => {
   if (e.key === "Escape" && !document.querySelector("dialog[open],#look:popover-open") && location.hash)
     location.hash = "";
 });
+// a click beside the room goes back to the city
+mainEl.addEventListener("click", (e) => {
+  if (t === 1 && (e.target === mainEl || e.target === room)) location.hash = "";
+});
 room.addEventListener("pointermove", (e) => {
   const h = e.target.closest(".hit");
   tip.style.opacity = h && e.pointerType === "mouse" ? 1 : 0;

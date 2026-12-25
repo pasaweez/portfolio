@@ -123,6 +123,58 @@ const trains = () => {
     ? [go(rest)]
     : [0, 33, 66].map((d) => at(98, d / 98)).map((f) => go([0, 1].map((i) => from[i] + (to[i] - from[i]) * f)));
 };
+// the people. They are a few strokes each, so they need no pictures
+const SHIRT = ["#b8584a", "#4f738c", "#d6b05a", "#6b8a68", "#e6dfd0", "#8a6890"],
+  LEGS = ["#3d4353", "#5a5148", "#6a7486"],
+  dark = (c) =>
+    TM === "night"
+      ? "rgb(" + [1, 3, 5].map((i, n) => Math.round(parseInt(c.slice(i, i + 2), 16) * [0.42, 0.48, 0.66][n])).join() + ")"
+      : c;
+// where someone is on a walk: to the end, then back
+function step({ at: line, len, total }, place, speed) {
+  const u = at((2 * total) / speed, place) * 2,
+    d = (u < 1 ? u : 2 - u) * total,
+    i = Math.max(1, len.findIndex((v) => v >= d)),
+    f = (d - len[i - 1]) / (len[i] - len[i - 1]),
+    [p, q] = [line[i - 1], line[i]];
+  return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f, d];
+}
+function people(layer) {
+  const g = ink2,
+    r = city.width / innerWidth;
+  g.lineCap = "round";
+  for (const w of CITY.walks)
+    if (w.layer === layer)
+      for (const [place, speed, shirt, legs, size] of w.list) {
+        const [x, y, d] = step(w, place, speed);
+        if (!seen(x - 8, y - 30, 16, 34)) continue;
+        const z = cam.s * r * size,
+          swing = calm.matches ? 1.2 : Math.sin(d * 4.2) * 2.6,
+          X = (x * cam.s + cam.x) * r,
+          Y = (y * cam.s + cam.y) * r - Math.abs(swing) * 0.25 * z,
+          stroke = (c, width, ...p) => {
+            g.strokeStyle = dark(c);
+            g.lineWidth = width * z;
+            g.beginPath();
+            g.moveTo(X + p[0] * z, Y + p[1] * z);
+            g.lineTo(X + p[2] * z, Y + p[3] * z);
+            g.stroke();
+          },
+          dot = (c, dy, rx, ry) => {
+            g.fillStyle = c;
+            g.beginPath();
+            g.ellipse(X, Y + dy * z, rx * z, ry * z, 0, 0, 7);
+            g.fill();
+          };
+        dot("#33363c47", 0, 5.5, 2.6);
+        stroke(LEGS[legs], 2.2, -0.6, -11.5, swing - 0.4, -1);
+        stroke(LEGS[legs], 2.2, 0.6, -11.5, 0.4 - swing, -1);
+        stroke(SHIRT[shirt], 7, 0, -16.8, 0, -13.6);
+        dot(dark("#2e2829"), -24.4, 3.1, 3.1);
+        dot(dark("#d6a884"), -23.2, 2.7, 2.4);
+      }
+  cut("mask-w" + layer);
+}
 function paint() {
   const d = dots(),
     w = Math.round(innerWidth * d),
@@ -139,10 +191,12 @@ function paint() {
   put(ink, base, V.x, V.y, V.w, V.h);
   for (const size of [1, 2]) for (const e of tiles.values()) if (e.img && e.size === size) put(ink, e.img, ...tileBox(e));
   ink2.clearRect(0, 0, w, h);
-  // the main road first: the city in front of it also hides the vehicles on it, but not those on the nearer roads
+  // from the back to the front: what stands in front of a road or a walk also hides everything behind it
+  people(0);
   for (const near of [false, true]) {
     for (const l of CITY.lanes) if (l.near === near) for (const v of ride(l)) thing(ink2, ...v);
     cut(near ? "mask-b" : "mask-a");
+    people(near ? 2 : 1);
   }
   cut("mask-fest");
   ink.drawImage(shelf, 0, 0);

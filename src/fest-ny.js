@@ -40,6 +40,7 @@ function fest_ny() {
   // the plaza by the tower, then the tower with the big sign
   s += LT(nyhang([-33.7, -6.6, 13], [-19.4, -4.7, 14], 2.6), { gap: 13, w: 5 });
   const a = -19.35, b = -4.65; s += LT([[a, b + 0.1, 0.6], [a, b + 0.1, 32.6]]) + LT([[a, b + 0.1, 42.4], [a, b + 0.1, 45.6], [b + 0.1, b + 0.1, 45.6], [b + 0.1, a, 45.6], [b + 0.1, a, 12.4]]) + LT([[b + 0.1, b + 0.1, 45.6], [b + 0.1, b + 0.1, 27.8]]) + LT([[b + 0.1, b + 0.1, 0.6], [b + 0.1, b + 0.1, 12.2]]);
+  if (DARK) s += R(b + 0.05, -19.2, -4.8, 30, 44.2, "#1f2c5a"); // the windows behind the sign are dark
   [["HAPPY", 40.4, 3.6, 12.6], ["NEW", 35.8, 4.2, 10.2], ["YEAR", 31.2, 4, 11.2]].forEach(([w, z, q, len]) => { const FT = `<text font-family="'Avenir Next','Nunito','Segoe UI',Arial,sans-serif" textLength="${len}" lengthAdjust="spacingAndGlyphs"`; const g = text("right", [b + 0.12, -12], z, w, q, DARK ? "#ffe9ae" : "#fffdf4", { weight: 800, ls: 0.04 }).replace("<text", FT); s += (DARK ? g.replace("<text", '<text stroke="#ffb84a" stroke-width=".55" stroke-linejoin="round" opacity=".45"') : text("right", [b + 0.1, -11.86], z - 0.14, w, q, "#c98d1c", { weight: 800, ls: 0.04 }).replace("<text", FT)) + g; }); s += glow(pt(b, -12, 37), 190, "warm", 0.4);
   s += FG(nyscal("y", b + 0.1, a + 0.4, b - 0.4, 44.6, 3, 1.1), { h: 17, w: 13, gap: 19 }) + nyBal([-16.6, -2.6, 0.5], 0.95) + nyBal([-3, -9, 0], 0.95);
   // skills robot: lights on each step, flags, a party hat

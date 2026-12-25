@@ -34,16 +34,19 @@ I build on macOS. I did not test other systems.
 2. Each thing in the city has a 3D box. `settle()` in `src/lib.js` sorts the boxes from back to front, and reports a clash when two boxes overlap.
 3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles in two sizes and makes the night version. It also cuts each festival into the same tiles, and saves the shape of everything that can hide a car.
 4. The page holds a tiny blurred city, so a slow network shows something in the first seconds. Then the real picture loads, and sharp tiles load only for the part on the screen.
-5. `src/client/city.js` draws the city, the cars and the trains on one canvas the size of the screen. An iPhone closes a page that uses too much memory, so no layer is ever as big as the zoomed city.
+5. `src/client/city.js` draws the city, the cars, the trains and the people on one canvas the size of the screen. An iPhone closes a page that uses too much memory, so no layer is ever as big as the zoomed city.
 6. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
 
 | File | What it draws |
 |---|---|
 | `src/hero.js` | The office tower and the project buildings |
+| `src/homes.js` | The plain houses, gardens, market halls and schools around the projects |
 | `src/town.js`, `src/ring.js` | Streets, houses, parks, and the outer city |
 | `src/lanes.js` | Cars and boats, and what stands in front of them |
+| `src/walks.js` | Where people walk. The browser draws them |
 | `src/ground.js` | Roads, river, and shadows for each time of day |
 | `src/fest*.js`, `src/xmas.js` | Festivals |
+| `src/lights.js` | What shines at night: windows, shop signs, street lamps |
 | `src/room.js`, `src/base.js` | The office, and the tower under it |
 | `src/page.js` | The page: text, project list, and festival dates |
 | `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
