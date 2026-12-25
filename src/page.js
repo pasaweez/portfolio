@@ -58,7 +58,7 @@ const PANELS = {
 const links = `<a href="https://github.com/pasaweez">GitHub</a><a href="https://www.linkedin.com/in/pasaweez/">LinkedIn</a><a href="https://x.com/pasaweez">X</a>`;
 // what the browser needs to know about the drawing
 const client = (f) => readFileSync(new URL("../src/client/" + f, import.meta.url), "utf8"), num = (v) => +v.toFixed(2);
-const CITY_DATA = { festivals: FNAMES, moon: MOON, yearly: YEARLY, view: { x: VX, y: VY, w: W, h: H }, tower: HQAT.map(Number), officeAt: roomAt.map(num), roomAt: roomO.map(num), roomSize: [RW, RH], labels: PINS.map(([id, x, y]) => [x, y, ...PROJECTS[id][2]]), towerTop: Math.round(lidTop) };
+const CITY_DATA = { festivals: FNAMES, moon: MOON, yearly: YEARLY, view: { x: VX, y: VY, w: W, h: H }, tower: HQAT.map(Number), officeAt: roomAt.map(num), roomAt: roomO.map(num), roomSize: [RW, RH], labels: PINS.map(([id, x, y]) => [x, y, ...PROJECTS[id][2]]), towerTop: Math.round(lidTop), blur: {} }; // build.sh fills blur
 const PLACES = { "train-x": pc(TB[0] - VX, W),"train-y": pc(TB[1] - VY, H),"train-w": pc(TB[2], W),"train-h": pc(TB[3], H),"station-x": pc(SB[0] - VX, W),"station-y": pc(SB[1] - VY, H),"station-w": pc(SB[2], W),"station-h": pc(SB[3], H),"ride-from-x": pc(RUN[0][0], TB[2]),"ride-from-y": pc(RUN[0][1], TB[3]),"ride-to-x": pc(RUN[1][0], TB[2]),"ride-to-y": pc(RUN[1][1], TB[3]),"ride-rest-x": pc(REST[0], TB[2]),"ride-rest-y": pc(REST[1], TB[3]) };
 const SKY = [["day", PALE], ["night", NPALE]].flatMap(([n, c]) => [[n, c], ...["00", "80", "99", "b3", "e6"].map((o) => [n + "-" + o, c + o])]);
 const cssVars = ":root{" + [...SKY, ...Object.entries(PLACES)].map(([n, v]) => `--${n}:${v}`).join(";") + "}";

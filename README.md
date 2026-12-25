@@ -30,7 +30,7 @@ I build on macOS. I did not test other systems.
 1. `build.sh` joins the files in `src/` into one script and runs it. The order matters: each file uses names from the files before it.
 2. Each thing in the city has a 3D box. `settle()` in `src/lib.js` sorts the boxes from back to front, and reports a clash when two boxes overlap.
 3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles and makes the night version.
-4. The page loads one small picture first. Sharp tiles load only for the part on the screen.
+4. The page holds a tiny blurred city, so a slow network shows something in the first seconds. Then the real picture loads, and sharp tiles load only for the part on the screen.
 
 | File | What it draws |
 |---|---|
