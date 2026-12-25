@@ -27,12 +27,28 @@ function to(v, jump) {
   });
 }
 let last = null;
+// A panel grows out of the thing that a mouse or a finger clicked. The keyboard, Back and a shared link have no such place
+let clicked = null;
+mainEl.addEventListener("click", (e) => (clicked = e.detail && e.target.closest("a") ? e : null), true);
+function unfold(d) {
+  const e = clicked,
+    grow = e && innerWidth > 700 && performance.now() - e.timeStamp < 1000;
+  clicked = null;
+  d.toggleAttribute("data-grow", !!grow);
+  d.showModal();
+  d.style.transformOrigin = grow ? `${e.clientX - d.offsetLeft}px ${e.clientY - d.offsetTop}px` : "";
+}
 async function route(first) {
   const hash = location.hash,
     [p, id] = hash.slice(1).split("/"),
     show = p === "project" && Object.hasOwn(CITY.projects, id),
     inn = p === "office" || (show && document.body.classList.contains("in")), // a project opens where the visitor is
     dlg = show ? $("d-project") : inn && id && $("d-" + id);
+  // one panel takes the place of another: the dim behind them stays as it is
+  if (dlg && !dlg.open && t === (inn ? 1 : 0) && document.querySelector("dialog[open]")) {
+    document.body.classList.add("swap");
+    requestAnimationFrame(() => requestAnimationFrame(() => document.body.classList.remove("swap")));
+  }
   document.querySelectorAll("dialog[open]").forEach((d) => {
     if (d !== dlg) {
       d.quiet = true;
@@ -54,7 +70,7 @@ async function route(first) {
     document.querySelector("#off h2").focus({ preventScroll: true });
   if (location.hash !== hash) return;
   if (show) project(id);
-  else if (dlg && !dlg.open) dlg.showModal();
+  else if (dlg && !dlg.open) unfold(dlg);
 }
 document.querySelectorAll("dialog").forEach((d) => {
   d.addEventListener("close", () => {

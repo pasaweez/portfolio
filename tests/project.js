@@ -18,6 +18,19 @@ for (const [w, h] of [[1440, 900], [390, 844], [320, 568]]) {
     await page.keyboard.press("Escape"); await shut("");
   }
 }
+// a panel grows out of the clicked label, moves in and out, and a phone gets a sheet from below
+const moves = async (w, h, act) => {
+  await page.evaluate(() => { const d = document.querySelector("#d-project"), t = performance.now(); window.path = []; (function k() { const c = getComputedStyle(d); if (c.display !== "none") path.push([+c.opacity, new DOMMatrix(c.transform).a, new DOMMatrix(c.transform).f]); if (performance.now() - t < 1500) requestAnimationFrame(k); })(); });
+  await act(); await page.waitForTimeout(1600); return page.evaluate(() => path);
+};
+for (const [w, h] of [[1440, 900], [390, 844]]) {
+  await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
+  await page.goto("about:blank"); await page.goto(U); await offline(); await page.waitForTimeout(300);
+  const half = (s) => (w > 700 ? s.some(([o, z]) => o > 0 && o < 1 && z > 0.9 && z < 1) : s.some(([, , y]) => y > 5 && y < h * 0.8)), into = await moves(w, h, () => page.click('.pin[href="#project/skills"]'));
+  ok(`${w} motion in`, half(into) && into.at(-1).join() === "1,1,0", into.slice(0, 8));
+  const away = await moves(w, h, () => page.keyboard.press("Escape")); ok(`${w} motion out`, half(away), away.slice(-8)); await shut("");
+}
+await page.cdp("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 // a link in the README opens its section
 await open("react-nestjs-boilerplate"); ok("version", (await page.evaluate(() => document.querySelector("#d-project .ver").textContent)).startsWith("v"));
 out.section = await page.evaluate(() => { const a = document.querySelector('#d-project .text a[href="#quick-start"]'); a.click(); const d = document.getElementById("user-content-quick-start"); return [d.open, location.hash, Math.round(d.getBoundingClientRect().top - document.querySelector("#d-project .md").getBoundingClientRect().top)]; });
