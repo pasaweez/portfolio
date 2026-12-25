@@ -18,7 +18,7 @@ You need `node`, [`uv`](https://docs.astral.sh/uv/), `zsh`, `rsync`, and a headl
 
 ```sh
 npx playwright install chromium-headless-shell
-zsh build.sh          # writes the site to dist/, about 1 minute
+zsh build.sh          # writes the site to dist/, about 3 minutes
 FAST=1 zsh build.sh   # only the plain city by day and night, about 15 seconds
 ```
 
@@ -32,9 +32,10 @@ I build on macOS. I did not test other systems.
 
 1. `build.sh` joins the files in `src/` into one script and runs it. The order matters: each file uses names from the files before it.
 2. Each thing in the city has a 3D box. `settle()` in `src/lib.js` sorts the boxes from back to front, and reports a clash when two boxes overlap.
-3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles and makes the night version.
+3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles in two sizes and makes the night version. It also cuts each festival into the same tiles, and saves the shape of everything that can hide a car.
 4. The page holds a tiny blurred city, so a slow network shows something in the first seconds. Then the real picture loads, and sharp tiles load only for the part on the screen.
-5. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
+5. `src/client/city.js` draws the city, the cars and the trains on one canvas the size of the screen. An iPhone closes a page that uses too much memory, so no layer is ever as big as the zoomed city.
+6. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
 
 | File | What it draws |
 |---|---|
@@ -45,7 +46,7 @@ I build on macOS. I did not test other systems.
 | `src/fest*.js`, `src/xmas.js` | Festivals |
 | `src/room.js` | The office |
 | `src/page.js` | The page: text, project list, and festival dates |
-| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
+| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
 
 ## Add something
 
