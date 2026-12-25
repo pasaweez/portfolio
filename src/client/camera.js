@@ -161,7 +161,8 @@ function place() {
   room.style.transform =
     "translate(" + (x + AT[0] * s - RO[0] * m) + "px," + (y + AT[1] * s - RO[1] * m) + "px) scale(" + m / room.f + ")";
   back.style.opacity = part(t, 0.62, 0.9);
-  $("edge").style.opacity = part(t, 0.66, 0.92);
+  $("edge").style.opacity = part(t, 0.3, 0.5);
+  $("base").style.opacity = part(t, 0.3, 0.5); // the room never floats: its tower comes with it
   wash.style.opacity = 1 - part(t, 0.45, 0.8);
   mist.style.opacity = 1 - part(t, 0, 0.3);
   map.style.visibility = t > 0 ? "hidden" : "";
