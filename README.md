@@ -4,13 +4,13 @@ My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.he
 
 ![The city at New Year, Chinese New Year, Songkran and Halloween](docs/festivals.webp)
 
-- **Light follows your clock.** Morning, day, evening and night, each with its own shadows.
+- **The light is the real light in Bangkok.** The page works out where the sun is, so the shadows turn, the walls to the east are bright in the morning, and the street lights come on at sunset. Drag the time to see another hour.
 - **The city dresses up.** Six festivals: New Year, Chinese New Year, Songkran, Halloween, Loy Krathong and Christmas.
 - **It moves.** Cars, boats and trains pass behind trees and buildings.
 - **Projects keep themselves up to date.** The README and the latest version come from GitHub when you open a project.
 - **No 3D engine and no framework.** Code draws every wall, tree and train as SVG. The page is one HTML file.
 
-![Morning, day, evening, and a Christmas night](docs/times.webp)
+![The city at 07:30, 13:00, 18:05, and on a Christmas night](docs/times.webp)
 
 ## Build
 
@@ -22,7 +22,7 @@ zsh build.sh          # writes the site to dist/, about 3 minutes
 FAST=1 zsh build.sh   # only the plain city by day and night, about 15 seconds
 ```
 
-Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`am`, `day`, `pm`, `night`) to pick a look.
+Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`17:30`, or `am`, `day`, `pm`, `night`) to pick a look.
 
 The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 15. To build more often, set `GH_TOKEN`.
 
@@ -35,7 +35,8 @@ I build on macOS. I did not test other systems.
 3. Chrome turns the big SVG into a picture. `pictures.py` cuts it into tiles in two sizes and makes the night version. It also cuts each festival into the same tiles, and saves the shape of everything that can hide a car.
 4. The page holds a tiny blurred city, so a slow network shows something in the first seconds. Then the real picture loads, and sharp tiles load only for the part on the screen.
 5. `src/client/city.js` draws the city, the cars, the trains and the people on one canvas the size of the screen. An iPhone closes a page that uses too much memory, so no layer is ever as big as the zoomed city.
-6. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
+6. `src/client/light.js` works out the place of the sun from the time and the place of Bangkok. The build also draws the city as a map of ground and walls. With it, the page draws the shadows on the ground only, and lights the walls that face the sun. At dusk the night city fades in over the day city.
+7. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
 
 | File | What it draws |
 |---|---|
@@ -44,12 +45,12 @@ I build on macOS. I did not test other systems.
 | `src/town.js`, `src/ring.js` | Streets, houses, parks, and the outer city |
 | `src/lanes.js` | Cars and boats, and what stands in front of them |
 | `src/walks.js` | Where people walk. The browser draws them |
-| `src/ground.js` | Roads, river, and shadows for each time of day |
+| `src/ground.js` | Roads, river, and the list of what throws a shadow |
 | `src/fest*.js`, `src/xmas.js` | Festivals |
 | `src/lights.js` | What shines at night: windows, shop signs, street lamps |
 | `src/room.js`, `src/base.js` | The office, and the tower under it |
 | `src/page.js` | The page: text, project list, and festival dates |
-| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
+| `src/client/` | What runs in the browser: `light.js` (the sun), `look.js` (which light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
 
 ## Add something
 

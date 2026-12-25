@@ -26,6 +26,16 @@ if sys.argv[2] == "over":
             if A[b[1]:b[3], b[0]:b[2]].max() < 3: continue
             t = big.crop(b); keep.append(f"{i}-{j}"); t.save(f"{D}/tiles-{N}/{i}-{j}.webp", quality=83, method=3); t.resize((t.width//2, t.height//2), Image.BOX).save(f"{D}/mid-{N}/{i}-{j}.webp", quality=83, method=3)
     json.dump(keep, open(f"{D}/parts/{N}.json", "w")); print(N, len(keep), "tiles"); sys.exit()
+if sys.argv[2] == "map": # what is ground, and which walls face the sun in the morning. See WALLMAP in src/end.js
+    D, V = sys.argv[1], sys.argv[3]; a = np.asarray(Image.open(f"{D}/city{V}-map.png").convert("RGB"), np.float32); r, g, b = a[..., 0], a[..., 1], a[..., 2]; assert r.any() and g.any() and b.any(), "the map has no walls or no ground"
+    both = np.maximum(r + b, 1); tone = (r*165 + b*98)/both # the page paints this with "hard-light": above 128 a wall gets lighter, below it gets darker
+    for n, l, m in (("walls", tone, np.minimum(both, 255)*(r + b > 1)), ("ground", tone*0, 255 - g)):
+        l = Image.fromarray(l.astype(np.uint8)); im = Image.merge("RGBA", [l, l, l, Image.fromarray(m.astype(np.uint8))]); W, H = im.size; o = dict(quality=70, alpha_quality=70, method=4)
+        im.resize((W//2, H//2), Image.BOX).save(f"{D}/base{V}-{n}.webp", **o); os.makedirs(f"{D}/mid{V}-{n}", exist_ok=True)
+        for i in range(TX):
+            for j in range(TY): im.crop((W*i//TX, H*j//TY, W*(i+1)//TX, H*(j+1)//TY)).save(f"{D}/mid{V}-{n}/{i}-{j}.webp", **o)
+        print(f"base{V}-{n}.webp", os.path.getsize(f"{D}/base{V}-{n}.webp")//1024, "KB")
+    sys.exit()
 small = lambda im: im.resize((round(im.width*K), round(im.height*K)), Image.LANCZOS)
 D, V = sys.argv[1], sys.argv[2]; big = Image.open(f"{D}/city{V}-2.png").convert("RGB"); W, H = big.size; half = small(big)
 lights = Image.open(f"{D}/city{V}-lights-2.png").convert("RGB") if len(sys.argv) > 3 else None # what shines, on black. See src/lights.js

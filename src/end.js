@@ -1,6 +1,18 @@
 // a name stands over the middle of its building. The rock garden is low, so its name stands over the back wall
 const PINS = BLD.map(([id, , [x0, x1, y0, y1, , z]]) => [id, ...(id === "zen-garden-banner" ? pt(x0 - 0.5, y0, z + 0.6) : pt((x0 + x1) / 2, (y0 + y1) / 2, z + (id === "pukpui" ? 0.4 : 1))).map((v) => +v.toFixed(1))]);
-const ORDER = settle(), above = ORDER.map((i) => i.svg).join(""), CITY = Object.fromEntries(Object.keys(SUN).map((t) => [t, G + shadows(t) + above]));
+const ORDER = settle(), above = ORDER.map((i) => i.svg).join(""), CITY = G + above;
+// a map of the same picture: green is ground, red is a wall to the right (east), blue is a wall to the left (south), and black is the rest.
+// pictures.py makes two masks from it, so the page can move the shadows and light the walls from the other side
+const WALLMAP = (() => {
+  const [ax, ay] = pt(1, 0).map((v, i) => v - pt(0, 0)[i]), k = ay / ax, near = (x, y) => { const [a, b] = pt(0, 0), u = (x - a) / ax, v = (y - b) / ay; return 1 - haze((u + v) / 2, (v - u) / 2) * 0.8; };
+  const side = (d) => { // a wall has upright edges, and all its other edges go one way
+    const p = [...d.matchAll(/(-?[\d.]+)[ ,](-?[\d.]+)/g)].map((m) => [+m[1], +m[2]]); if (/[^MLZ\d\s.,-]/.test(d) || !d.endsWith("Z") || p.length < 4) return;
+    let up = 0, l = 0, r = 0; p.forEach((a, i) => { const b = p[(i + 1) % p.length], dx = b[0] - a[0], dy = b[1] - a[1]; if (Math.hypot(dx, dy) < 0.3) return; if (Math.abs(dx) < 0.15) up++; else if (Math.abs(dy / dx - k) < 0.04 + 0.2 / Math.abs(dx)) l++; else if (Math.abs(dy / dx + k) < 0.04 + 0.2 / Math.abs(dx)) r++; else up = -99; });
+    return up > 1 && (l && !r ? ["#0000", p[0]] : r && !l ? ["#", p[0]] : undefined);
+  };
+  const plain = above.replace(/<image[^>]*>/g, "").replace(/ data-l="[^"]*"/g, "").replace(/<[^>]+>/g, (t) => t.replace(/fill="url[^"]*"/g, 'fill="#000000"').replace(/#[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g, "#000000"));
+  return `<rect x="${VX}" y="${VY}" width="${W}" height="${H}" fill="#00ff00"/>` + plain.replace(/<path[^>]* d="([^"]+)"[^>]*>/g, (t, d) => { if (t.includes('fill="none"')) return t; const s = side(d); if (!s) return t; const v = Math.round(255 * near(...s[1])).toString(16).padStart(2, "0"), c = s[0] === "#" ? `#${v}0000` : `#0000${v}`; return t.replace(/ (fill|stroke)="[^"]*"/g, "").replace("<path", `<path style="fill:${c};stroke:none"`); });
+})();
 const lidBody = own(23, lid);
 const [tx0, tx1, ty0, ty1] = TOP, tz = TOPZ + LIDH + 1, hull = [[tx0, ty1, 0], [tx1, ty1, 0], [tx1, ty0, 0], [tx1, ty0, tz], [tx0, ty0, tz], [tx0, ty1, tz]].map((p) => pt(...p));
 const roomAt = pt(...ROOM.at), HQAT = pt(HX, HY, 0).map((v) => v.toFixed(2)), lidTop = pt(tx0, ty0, tz + 1.2)[1];
