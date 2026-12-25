@@ -88,7 +88,10 @@ async function project(id) {
   q(".code").href = REPO(id);
   app.hidden = true;
   text.textContent = "Loading the README from GitHub…";
-  if (!box.open) box.showModal();
+  box.classList.remove("late");
+  box.classList.add("wait");
+  const since = performance.now();
+  if (!box.open) unfold(box);
   q(".md").scrollTop = 0;
   const [repo, releases, readme] = await Promise.all([
     ask("repos/pasaweez/" + id),
@@ -96,6 +99,8 @@ async function project(id) {
     ask(`repos/pasaweez/${id}/readme`, true),
   ]);
   if (my !== opened) return;
+  box.classList.remove("wait");
+  box.classList.toggle("late", performance.now() - since > 50); // an answer that was kept is there at once
   q(".ver").textContent = releases?.[0]?.tag_name || "";
   if (repo?.homepage?.startsWith("https://")) {
     app.href = repo.homepage;
