@@ -1,6 +1,6 @@
 # portfolio
 
-My portfolio is a small city. Each building with a label is something I made. The tall one is my office: click it and it opens into a room.
+My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.helix-code-labs.com). Each building with a label is something I made. The tall one is my office: click it and it opens into a room.
 
 ![The city at New Year, Chinese New Year, Songkran and Halloween](docs/festivals.webp)
 
@@ -18,10 +18,10 @@ You need `node`, [`uv`](https://docs.astral.sh/uv/), `zsh`, `rsync`, and a headl
 ```sh
 npx playwright install chromium-headless-shell
 zsh build.sh          # writes the site to dist/, about 1 minute
-FAST=1 zsh build.sh   # only the plain city, about 10 seconds
+FAST=1 zsh build.sh   # only the plain city by day and night, about 15 seconds
 ```
 
-Then open `dist/index.html`. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`am`, `day`, `pm`, `night`) to pick a look.
+Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`am`, `day`, `pm`, `night`) to pick a look.
 
 I build on macOS. I did not test other systems.
 
@@ -42,15 +42,21 @@ I build on macOS. I did not test other systems.
 | `src/room.js` | The office |
 | `src/page.js` | The page: camera, menu, and text |
 
-Chinese New Year and Loy Krathong follow the moon. Their days are a list, `MOON` in `src/page.js`, and need a new line each year.
+## Add something
+
+- **A project:** draw the building in `src/hero.js` with `place()`, then add one line to `PROJECTS` in `src/page.js`.
+- **A thing in the office:** draw it in `src/room.js` with `add("id|Label", ...)`, then add its text to `PANELS` and its link to the room menu, both in `src/page.js`.
+- **A festival date:** Chinese New Year and Loy Krathong follow the moon. Add a line to `MOON` in `src/page.js` each year.
+
+The build stops when two things overlap, a project or a thing has no text, or a festival date is wrong.
 
 ## Test
 
-`zsh test.sh` runs browser tests on `dist/`: links, drag, zoom, speed, the menu, and four phone sizes. It needs the `ego-browser` CLI, which I use on my computer.
+`zsh test.sh` serves `dist/` on your computer and runs browser tests: links, drag, zoom, speed, the menu, dates, and phone sizes. It exits with an error when one fails. It needs the `ego-browser` CLI, which I use on my computer.
 
 ## Deploy
 
-The site is static files on Cloudflare Workers: `npx wrangler deploy` sends `dist/`.
+The site is static files, so any web server can serve `dist/`. It runs on my home server now, and will move to Cloudflare Workers: `npx wrangler deploy` sends `dist/`.
 
 ## Credits
 

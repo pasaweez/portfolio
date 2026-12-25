@@ -1,6 +1,6 @@
 const task = await createTaskSpace("city drag MODE", { profileId: "PROFILE" });
 const page = task.page("p1"), out = {}, D = "DIST/";
-await page.goto("file://" + D + "index.html?theme=xmas&mode=MODE");
+await page.goto(D + "index.html?theme=xmas&mode=MODE");
 const cam = () => page.evaluate(() => ({ s: +a.s.toFixed(3), x: Math.round(a.x), y: Math.round(a.y), moved: document.body.classList.contains("moved"), hash: location.hash, url: location.href.slice(0, 40) }));
 const rec = () => page.evaluate(() => { window.fr = []; let l = performance.now(); window.on = true; (function f(n) { fr.push(n - l); l = n; if (on) requestAnimationFrame(f); })(l); });
 const stat = () => page.evaluate(() => { on = false; const q = fr.slice(2).sort((x, y) => x - y); return { n: q.length, med: +q[q.length >> 1].toFixed(1), p95: +q[Math.floor(q.length * .95)].toFixed(1), max: +q.at(-1).toFixed(1) }; });
@@ -19,5 +19,7 @@ for (const id of ["me","projects","process","tools","pukpui","inlay","zen","book
   const q = await page.evaluate((id) => { const h = document.querySelector('.hit[data-id="' + id + '"]'), r = h.getBoundingClientRect(); for (let i = 1; i < 20; i++) for (let j = 1; j < 20; j++) { const x = r.x + r.width * i / 20, y = r.y + r.height * j / 20; if (document.elementFromPoint(x, y)?.closest(".hit") === h) return [x, y]; } }, id);
   await page.mouse.click(q[0], q[1]); await page.waitForFunction((id) => document.getElementById("d-" + id).open, id, { timeout: 3000 }); await page.keyboard.press("Escape"); await page.waitForFunction(() => !document.querySelector("dialog[open]") && location.hash === "#office", undefined, { timeout: 3000 }); out.things += id + " ok, "; }
 await page.keyboard.press("Escape"); await page.waitForFunction(() => t === 0, undefined, { timeout: 6000 }); out.back = await cam();
-console.log(JSON.stringify(out));
+await page.evaluate(() => history.back()); await page.waitForTimeout(300); const reopened = await page.evaluate(() => !!document.querySelector("dialog[open]"));
+const wrong = out.links.filter((l) => !l[1] || !l[2] || !l[3] || l[0] === "undefined"); if (out.links.length !== 6) wrong.push("labels: " + out.links.length); if (reopened) wrong.push("Back opened a closed dialog");
+console.log(JSON.stringify(out)); console.log(wrong.length ? "FAIL " + JSON.stringify(wrong) : "all ok");
 await task.finish({ keep: [] });
