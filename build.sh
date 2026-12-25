@@ -4,7 +4,7 @@
 setopt extendedglob; D=${0:A:h}; O=$D/out; rm -rf "${D:?}/out" "${D:?}/dist"; mkdir -p $O $D/dist
 C=${CHROME:-$(ls -t ~/Library/Caches/ms-playwright/**/chrome-headless-shell(.N) ~/.cache/ms-playwright/**/chrome-headless-shell(.N) 2>/dev/null | head -1)}
 [[ -x $C ]] || { print "No headless Chrome found. See the first lines of build.sh"; exit 1 }
-cat $D/src/{lib,helpers,xmas,hero,town,train,life,ring,lanes,ground,end,vis,fest-ny,fest-cny,fest-sk,fest-hw,fest,room,base,page}.js > $O/build.mjs
+cat $D/src/{lib,helpers,xmas,hero,homes,town,train,life,ring,lanes,walks,ground,end,vis,fest-ny,fest-cny,fest-sk,fest-hw,fest,room,base,page}.js > $O/build.mjs
 node $O/build.mjs "$@" || exit 1
 [[ -n $FAST ]] || XM=1 node $O/build.mjs "$@" || exit 1
 shot() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/city$1.svg' style='display:block;width:6000px'>" > $T/a.html

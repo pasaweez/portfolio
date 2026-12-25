@@ -37,7 +37,7 @@ function wear(n, city2, art2) {
   for (const [k, p] of Object.entries(art)) if (art2[k] !== p) free(p.art);
   art = art2;
   skin(n);
-  if (art.roof) lid.src = art.roof.u;
+  if (art.roof) lid.src = art.roof.img.src;
   draw();
   sharp();
 }

@@ -20,7 +20,8 @@ let a, // the camera over the city
   b, // the camera when the room is open
   cam, // where the city is drawn now
   t = 0,
-  raf = 0;
+  raf = 0,
+  start = 1; // the zoom of the first view
 // phones: the tower top sits under the text, and a short screen moves the city up so the lowest label stays on the screen
 function towerAt(s) {
   const low = Math.max(...PINS.map((p) => p[1])) - TOPY;
@@ -42,6 +43,7 @@ function measure(stay) {
       y: small ? towerAt(s0) - TOPY * s0 : Math.max(h * 0.57 - HQ[1] * s0, 64 - TOPY * s0),
     });
     document.body.classList.remove("moved");
+    start = a.s;
   }
   const top = small ? 210 : 165,
     f = Math.min((w - (small ? 12 : 64)) / (B[1] - B[0]), (h - top - 28) / (B[3] - B[2]), 1.25),
@@ -66,6 +68,7 @@ function measure(stay) {
   room.f = f;
   draw();
   sharp();
+  settled();
 }
 const least = () => Math.max(innerWidth / V.w, innerHeight / V.h);
 function keep(c) {
@@ -103,10 +106,28 @@ function slide(vx, vy) {
   });
 }
 let later = 0,
-  lastSharp = 0;
+  lastSharp = 0,
+  rest = 0;
+// the heading leaves while the city moves, and comes back when it stops, unless the visitor zoomed in.
+// Labels that stand under the heading then wait until the city moves again
+function settled() {
+  clearTimeout(rest);
+  if (down.size || glide) return void (rest = setTimeout(settled, 300));
+  if (a.s > start * 1.35) return;
+  const h = $("home").getBoundingClientRect();
+  for (const [p, x, y] of [[tipH, HQ[0], TOPY], ...PINS.map((q, i) => [pins[i], ...q])]) {
+    const X = x * a.s + a.x,
+      Y = y * a.s + a.y,
+      w = p.offsetWidth / 2;
+    p.classList.toggle("under", X + w > h.left && X - w < h.right && Y > h.top && Y - 40 < h.bottom);
+  }
+  document.body.classList.remove("away");
+}
 function view(c) {
   a = keep(c);
-  document.body.classList.add("moved");
+  document.body.classList.add("moved", "away");
+  clearTimeout(rest);
+  rest = setTimeout(settled, 700);
   draw();
   const n = performance.now();
   if (n - lastSharp > 220) {
