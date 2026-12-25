@@ -29,14 +29,15 @@ const nightRoom = `<g class="nt" pointer-events="none">${rp([[-0.16, -0.16, rh],
 const xmRoom = swag("y", 0, 0.2, 12.4, 3.42, 7, 0.3, 8) + swag("x", 0, 0.2, rd - 0.2, 3.42, 5, 0.3, 8) + shadow(8.1, 10.1, 6.6, 8.4, 0.2) + fir(9.1, 7.4, 0.15, 0.95, 2.7, 2.2) + [[8.1, 8, 0.5, "#c8423a"], [8.9, 8.35, 0.42, "#d9b04a"], [9.8, 7.9, 0.46, "#4d86a8"]].map(([x, y, w, c]) => { return T(0.001, x, x + w, y, y + w, c) + L(y + w, x, x + w, 0, w * 0.8, c) + R(x + w, y, y + w, 0, w * 0.8, dk(c, 0.2)) + T(w * 0.8, x, x + w, y, y + w, lt(c, 0.2)) + L(y + w + 0.001, x + w * 0.4, x + w * 0.6, 0, w * 0.8, "#fff3d8") + T(w * 0.8 + 0.001, x + w * 0.4, x + w * 0.6, y, y + w, "#fff3d8"); }).join("");
 const roomNight = roomBody.replace(/(<g clip-path="url\(#pane\)">[\s\S]*?)(<\/g><\/a>)/, (_, a, b) => a + `<g class="nt">${pane}</g>` + b) + `<g class="xm" pointer-events="none">${xmRoom}</g>` + nightRoom; if (!roomNight.includes('class="nt"><path')) throw new Error("no night window");
 const nroomDefs = `<radialGradient id="nroom" gradientUnits="userSpaceOnUse" cx="${LAMP[0].toFixed(0)}" cy="${(LAMP[1] + 40).toFixed(0)}" r="620"><stop offset="0" stop-color="#fff0d2"/><stop offset=".3" stop-color="#d9c6b4"/><stop offset=".65" stop-color="#9593ae"/><stop offset="1" stop-color="#737a9e"/></radialGradient><radialGradient id="nlamp"><stop offset="0" stop-color="#ffdf96" stop-opacity=".62"/><stop offset=".3" stop-color="#ffd27d" stop-opacity=".24"/><stop offset="1" stop-color="#ffd27d" stop-opacity="0"/></radialGradient><radialGradient id="nscreen"><stop offset="0" stop-color="#cfe4ff" stop-opacity=".34"/><stop offset="1" stop-color="#cfe4ff" stop-opacity="0"/></radialGradient>`;
-// one line for each project: the label, the text on the cork board, and how far to move the label for the Christmas decoration (left, up)
+// one line for each project: the label, the text on the cork board, and how far to move the label for the Christmas decoration (left, up).
+// A fourth text is a shorter label for the city, when the name covers its neighbours on a phone
 const PROJECTS = {
   pukpui: ["Pukpui", "LINE bot that reads food labels and reminds you before food expires", [0, 14]],
   "react-nestjs-boilerplate": ["Boilerplate", "NestJS and React starter with auth, queues and an MCP server", [46, 58]],
   loam: ["loam", "Turns Claude Code sessions into a linked markdown wiki", [0, 0]],
   skills: ["Skills", "Claude Code skills for software engineers", [0, 14]],
   secretfill: ["Secretfill", "Fills your .env file and generates secrets in the browser", [0, 0]],
-  "zen-garden-banner": ["ZEN Garden Banner", "Turns a GitHub profile into a pixel art garden for its README", [0, 0]],
+  "zen-garden-banner": ["ZEN Garden Banner", "Turns a GitHub profile into a pixel art garden for its README", [0, 0], "Zen"],
   inlay: ["Inlay", "Photo collage web app that exports at print size", [0, 0]],
 };
 for (const [id] of PINS) if (!PROJECTS[id]) throw new Error(`the building "${id}" has no line in PROJECTS`);
@@ -78,7 +79,7 @@ ${client("light.js")}${client("look.js")}</script>
 <svg class="layer iso" id="room" width="${RW}" height="${RH}" viewBox="0 0 ${RW} ${RH}" role="group" aria-label="My office"><defs><filter id="soft" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="5"/></filter><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe0ea"/><stop offset=".7" stop-color="#f3ede0"/></linearGradient><linearGradient id="shade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fbf1d8"/><stop offset="1" stop-color="#dccfae"/></linearGradient>${nroomDefs}${baseDefs}</defs>${roomBase}${roomNight}</svg>
 <img class="layer" id="lid" width="${LB[2]}" height="${LB[3]}" alt="">
 <div id="mist"><i></i></div><div id="wash"></div>
-${PINS.map(([id]) => `<a class="pin" href="#project/${id}">${PROJECTS[id][0]}</a>`).join("")}
+${PINS.map(([id]) => `<a class="pin" href="#project/${id}">${PROJECTS[id][3] || PROJECTS[id][0]}</a>`).join("")}
 <button id="fest" popovertarget="look" hidden><b></b><span>See other festivals</span></button><div id="ctl"><button id="reset" title="Back to start"><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 4v4h4M3.900 8a6.700 6.700 0 1 1-.4 4"/></svg><span>Back to start</span></button><button class="sym" id="zo" aria-label="Zoom out">−</button><button class="sym" id="zi" aria-label="Zoom in">+</button></div>
 <a class="tip-home" href="#office">Step into my office</a>
 <button id="mode" popovertarget="look" aria-label="Time and festival" title="Time and festival"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.500a7.500 7.500 0 0 1 0 15z" fill="currentColor"/></svg></button><header><a href="#">PASAWEEZ</a><a href="#" data-nav="home">City</a><a href="#office" data-nav="office">Office</a></header>
