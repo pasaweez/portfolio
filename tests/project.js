@@ -6,14 +6,14 @@ const offline = () => page.evaluate(() => { localStorage.clear(); const f = wind
 const ready = () => page.waitForFunction(() => document.querySelector("#d-project").open && !document.querySelector("#d-project .text").textContent.startsWith("Loading"), undefined, { timeout: 9000 });
 const shut = (h) => page.waitForFunction((h) => !document.querySelector("dialog[open]") && location.hash === h, h, { timeout: 4000 });
 const open = async (id) => { await page.evaluate((id) => document.querySelector(`.pin[href="#project/${id}"]`).click(), id); await ready(); };
-const IDS = ["pukpui", "react-nestjs-boilerplate", "loam", "skills", "inlay"];
+const IDS = ["pukpui", "react-nestjs-boilerplate", "loam", "skills", "inlay", "secretfill"];
 for (const [w, h] of [[1440, 900], [390, 844], [320, 568]]) {
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
   await page.goto("about:blank"); await page.goto(U); await offline();
   for (const id of IDS) {
     await open(id);
     const s = await page.evaluate(() => { const b = document.querySelector("#d-project"), m = b.querySelector(".md"), r = (e) => e.getBoundingClientRect(); b.querySelectorAll("details").forEach((d) => (d.open = true)); m.scrollTop = 300; const v = r(b.querySelector(".ver")), i = r(b.querySelector(".icons")); return { words: b.querySelector(".text").textContent.length, folds: b.querySelectorAll(".fold").length, sideways: m.scrollWidth > m.clientWidth, bar: Math.round(r(m).top - r(b).top), overlap: v.right > i.left, inside: r(b).left >= 0 && r(b).right <= innerWidth, app: !b.querySelector(".app").hidden, relative: [...b.querySelectorAll(".text a,.text img")].filter((e) => !/^(https?:|#|mailto:)/.test(e.getAttribute("href") || e.getAttribute("src"))).length }; });
-    ok(`${w} ${id}`, s.words > 400 && s.folds > 2 && !s.sideways && s.bar < 60 && !s.overlap && s.inside && !s.relative && s.app === (id === "inlay"), s);
+    ok(`${w} ${id}`, s.words > 400 && s.folds > 2 && !s.sideways && s.bar < 60 && !s.overlap && s.inside && !s.relative && s.app === ["inlay", "secretfill"].includes(id), s);
     if (w === 390 && id === "inlay") await page.screenshot({ path: "SHOTS/project.png" });
     await page.keyboard.press("Escape"); await shut("");
   }
