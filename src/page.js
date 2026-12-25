@@ -34,6 +34,7 @@ const PROJECTS = {
   loam: ["loam", "Turns Claude Code sessions into a linked markdown wiki", [0, 0]],
   skills: ["Skills", "Claude Code skills for software engineers", [0, 14]],
   secretfill: ["Secretfill", "Fills your .env file and generates secrets in the browser", [0, 0]],
+  "zen-garden-banner": ["Zen garden", "Turns a GitHub profile into a pixel art garden for its README", [0, 0]],
   inlay: ["Inlay", "Photo collage web app that exports at print size", [0, 0]],
 };
 for (const [id] of PINS) if (!PROJECTS[id]) throw new Error(`the building "${id}" has no line in PROJECTS`);

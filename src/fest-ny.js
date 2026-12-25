@@ -43,6 +43,8 @@ function fest_ny() {
   if (DARK) s += R(b + 0.05, -19.2, -4.8, 30, 44.2, "#1f2c5a"); // the windows behind the sign are dark
   [["HAPPY", 40.4, 3.6, 12.6], ["NEW", 35.8, 4.2, 10.2], ["YEAR", 31.2, 4, 11.2]].forEach(([w, z, q, len]) => { const FT = `<text font-family="'Avenir Next','Nunito','Segoe UI',Arial,sans-serif" textLength="${len}" lengthAdjust="spacingAndGlyphs"`; const g = text("right", [b + 0.12, -12], z, w, q, DARK ? "#ffe9ae" : "#fffdf4", { weight: 800, ls: 0.04 }).replace("<text", FT); s += (DARK ? g.replace("<text", '<text stroke="#ffb84a" stroke-width=".55" stroke-linejoin="round" opacity=".45"') : text("right", [b + 0.1, -11.86], z - 0.14, w, q, "#c98d1c", { weight: 800, ls: 0.04 }).replace("<text", FT)) + g; }); s += glow(pt(b, -12, 37), 190, "warm", 0.4);
   s += FG(nyscal("y", b + 0.1, a + 0.4, b - 0.4, 44.6, 3, 1.1), { h: 17, w: 13, gap: 19 }) + nyBal([-16.6, -2.6, 0.5], 0.95) + nyBal([-3, -9, 0], 0.95);
+  // zen garden: lights and flags on the wall, lights on the deck
+  s += LT([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]]) + FG(nyscal("y", 18.2, -18.2, -8.8, 2.2, 3, 0.35), { h: 9, w: 8 }) + LT([[-18.8, 26.2, 0.4], [-3.8, 26.2, 0.4]], { w: 3.4 });
   // secretfill: lights round the roof and the board, flags on the side, balloons on the roof
   s += LT([[35.35, 0.4, 19.6], [44.95, 0.4, 19.6], [44.95, -9.8, 19.6]]) + LT([[35.6, 0.15, 4.4], [35.6, 0.15, 18.8]]) + LT([[44.7, 0.15, 10], [44.7, 0.15, 18.8]]) + LT([[35.4, 0.5, 4.1], [44.6, 0.5, 4.1]]) + FG(nyscal("y", 0.35, 35.4, 44.8, 19, 4, 0.35), { h: 10, w: 9 }) + FG(nyscal("x", 44.95, -9.6, 0.2, 18.9, 3, 0.7)) + nyBal([43.4, -1.4, 19.6], 0.8);
   // skills robot: lights on each step, flags, a party hat

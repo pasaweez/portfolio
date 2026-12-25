@@ -6,7 +6,7 @@ const offline = () => page.evaluate(() => { localStorage.clear(); const f = wind
 const ready = () => page.waitForFunction(() => document.querySelector("#d-project").open && !document.querySelector("#d-project .text").textContent.startsWith("Loading"), undefined, { timeout: 9000 });
 const shut = (h) => page.waitForFunction((h) => !document.querySelector("dialog[open]") && location.hash === h, h, { timeout: 4000 });
 const open = async (id) => { await page.evaluate((id) => document.querySelector(`.pin[href="#project/${id}"]`).click(), id); await ready(); };
-const IDS = ["pukpui", "react-nestjs-boilerplate", "loam", "skills", "inlay", "secretfill"];
+const IDS = ["pukpui", "react-nestjs-boilerplate", "loam", "skills", "inlay", "secretfill", "zen-garden-banner"];
 for (const [w, h] of [[1440, 900], [390, 844], [320, 568]]) {
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: w < 700 });
   await page.goto("about:blank"); await page.goto(U); await offline();
