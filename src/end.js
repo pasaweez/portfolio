@@ -1,4 +1,5 @@
-const PINS = BLD.map(([id, , [x0, x1, y0, y1, , z]]) => [id, ...pt((x0 + x1) / 2, (y0 + y1) / 2, z + (id === "pukpui" ? 0.4 : 1)).map((v) => +v.toFixed(1))]);
+// a name stands over the middle of its building. The rock garden is low, so its name stands over the back wall
+const PINS = BLD.map(([id, , [x0, x1, y0, y1, , z]]) => [id, ...(id === "zen-garden-banner" ? pt(x0 - 0.5, y0, z + 0.6) : pt((x0 + x1) / 2, (y0 + y1) / 2, z + (id === "pukpui" ? 0.4 : 1))).map((v) => +v.toFixed(1))]);
 const ORDER = settle(), above = ORDER.map((i) => i.svg).join(""), CITY = Object.fromEntries(Object.keys(SUN).map((t) => [t, G + shadows(t) + above]));
 const lidBody = own(23, lid);
 const [tx0, tx1, ty0, ty1] = TOP, tz = TOPZ + LIDH + 1, hull = [[tx0, ty1, 0], [tx1, ty1, 0], [tx1, ty0, 0], [tx1, ty0, tz], [tx0, ty0, tz], [tx0, ty1, tz]].map((p) => pt(...p));

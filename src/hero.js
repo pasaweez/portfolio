@@ -115,3 +115,25 @@ own(77, () => place(1, 0, 0, "secretfill", () => {
   if (XM) s += edges(x0, x1, y0, y1, 4.3, z1, 9) + swag("y", y1 + 0.25, x0, x1, z1 + 0.5, 4, 0.55, 5) + swag("x", x1 + 0.25, y0, y1, z1 + 0.5, 4, 0.8, 5) + wreath("x", x1, my, 15, 2.6) + swag("y", y1 + 0.35, x0, x1, 4.1, 4, 0.5, 4) + gar(q.slice(2, -2).map(([a, b]) => [a, b - 9]), 6, 10, 2.2) + xbow(pt(u, my, Z + r + 0.5), 3.4) + [x0 + 0.2, x1 - 0.2].map((x) => cane(pt(x, y1 + 0.1, 0), pt(x, y1 + 0.1, 3.7))).join("") + fir(x1 + 0.9, my - 2.6, 0, 0.8, 2.8) + fir(x1 + 0.9, my + 2.6, 0, 0.8, 2.8);
   add("f", x0 - 0.25, x1 + 0.25, y0 - 0.25, y1 + 0.35, 0, Z + r + 0.6, s);
 }));
+// a rock garden in the park: raked sand, stones on moss, a low wall behind it and a wooden deck in front
+own(78, () => place(1.15, 6.5, -2.87, "zen-garden-banner", () => {
+  const x0 = -22, x1 = -9, y0 = 17.8, y1 = 25.2, g = 0.35, S = "#efe6d2", SD = "#cdbf9f", W = 1.9, NS = "#4d4334", a = x0 + 0.5, b = x1 - 0.3, c = y0 + 0.5, d = y1 - 1.5;
+  let s = box("wht", x0, x1, y0, y1, 0, g, { tone: "hi" }) + on(NS, T(g, a, b, c, d, S, SD, 0.6));
+  for (let y = c + 0.32; y < d - 0.1; y += 0.34) s += line([pt(a + 0.1, y, g), pt(b - 0.1, y, g)], SD, 1.1);
+  // the wall stands on the two far sides, so it hides nothing
+  const cap = "#5d6b70"; s += box("ele", x0, x0 + 0.4, y0, d, g, W, { tone: "hi" }) + box(mm(cap), x0 - 0.15, x0 + 0.55, y0 - 0.15, d + 0.15, W, W + 0.25, { tone: "hi" }) + box("ele", x0, x1, y0, y0 + 0.4, g, W, { tone: "hi" }) + box(mm(cap), x0 - 0.15, x1 + 0.15, y0 - 0.15, y0 + 0.55, W, W + 0.25, { tone: "hi" });
+  // rings in the sand, moss, and the stones: x, y, size, height
+  const rock = (x, y, r, h, k) => { const f = ["#8a8f92", "#79807f", "#96928a"][k % 3], e = (q, z, u = 0) => [...Array(9)].map((_, i) => { const t = i * 0.698 + k, m = r * q * (0.86 + ((i * 7 + k * 3) % 5) * 0.07); return pt(x + u + m * Math.cos(t), y + u + m * 0.8 * Math.sin(t), g + z); }), lo = e(1, 0), mid = e(0.9, h * 0.55), top = e(0.5, h, -r * 0.12), cx = pt(x, y)[0], H = hullOf([...lo, ...mid, ...top]); return poly(H, dk(f, 0.22), dk(f, 0.5), 0.8) + poly(hullOf([...lo, ...mid, ...top].filter((p) => p[0] < cx + r * 5)), f) + poly(hullOf(top), lt(f, 0.38)); };
+  const el = (x, y, p, q) => [...Array(40)].map((_, i) => pt(x + p * Math.cos(i * 0.157), y + q * Math.sin(i * 0.157), g));
+  const G = [[-18.9, 20.3, 1.15, 0.85, [[-19.3, 20, 0.62, 1.7], [-18.4, 20.6, 0.42, 0.7]]], [-14.6, 19.8, 0.95, 0.7, [[-14.7, 19.7, 0.6, 1]]], [-17.2, 22.5, 0.7, 0.5, [[-17.2, 22.5, 0.42, 0.6]]], [-12, 21.7, 1.2, 0.9, [[-12.5, 21.3, 0.66, 1.4], [-11.6, 22, 0.45, 0.65]]]];
+  for (const [x, y, p, q] of G) { for (const m of [0.85, 0.57, 0.28]) s += on(NS, poly([...el(x, y, p + m, q + m)], S, SD, 1.2)); s += poly(el(x, y, p, q), "#86a862", "#64864a", 0.7); }
+  for (const [k, r] of G.flatMap((v) => v[4]).entries()) s += rock(...r, k);
+  // a maple in the far corner, a stone lantern, and the deck
+  const t = pt(-10.6, 19.2, g), m = (x, y, z, r, f) => ball(x, y, z, r, f, "none"); s += line([t, pt(-10.6, 19.2, 3)], "#7a5a48", 4.5) + m(-10.1, 19.5, 3.5, 1.15, "#c4573f") + m(-11.3, 19, 3.7, 1.15, "#cf6748") + m(-10.6, 19.1, 4.5, 1.1, "#d97b52") + m(-10.9, 19.2, 4.8, 0.6, "#e59a6c");
+  for (const [x, y] of [[-13.4, 20.8], [-15.8, 21.5], [-10.4, 21.6], [-16, 20.1], [-13.9, 22.9]]) { const [u, v] = pt(x, y, g); s += `<ellipse cx="${u.toFixed(1)}" cy="${v.toFixed(1)}" rx="3" ry="1.7" fill="#d2694a"/>`; }
+  const q = [-20.9, 22.7]; s += cyl("steel", ...q, 0.38, g, g + 0.2, "hi") + cyl("steel", ...q, 0.16, g + 0.2, g + 0.95, "hi") + box("steel", q[0] - 0.32, q[0] + 0.32, q[1] - 0.32, q[1] + 0.32, g + 0.95, g + 1.5, { tone: "hi" }) + on("#ffdf98", L(q[1] + 0.32, q[0] - 0.2, q[0] + 0.2, g + 1.03, g + 1.42, "#ffe3a0") + R(q[0] + 0.32, q[1] - 0.2, q[1] + 0.2, g + 1.03, g + 1.42, "#eec878")) + box("steel", q[0] - 0.5, q[0] + 0.5, q[1] - 0.5, q[1] + 0.5, g + 1.5, g + 1.7, { tone: "hi" });
+  s += box("deck", x0, x1, d, y1, g, g + 0.3, { tone: "hi" }); for (let i = 1; i < 5; i++) s += line([pt(x0, d + i * 0.3, g + 0.3), pt(x1, d + i * 0.3, g + 0.3)], "#a97f55", 0.7);
+  s += box("wht", -17.4, -14.4, d + 0.5, d + 1, g + 0.3, g + 0.75, { tone: "hi" }) + on("#e8b96a", L(y1 + 0.02, x0 + 0.2, x1 - 0.2, 0.08, 0.2, "#e7dcc4"));
+  if (XM) s += xsc(1.15, () => str([pt(x0 + 0.2, d, W + 0.25), pt(x0 + 0.2, y0 + 0.2, W + 0.25), pt(x1, y0 + 0.2, W + 0.25)], 8) + swag("y", y1, x0, x1, g + 0.25, 5, 0.3, 4) + santa(-19.35, 19.95, g + 1.6, 26, 21) + santa(-12.55, 21.25, g + 1.3, 27, 21) + str([pt(-11.7, 19.6, 3.4), pt(-10.6, 19.8, 3.1), pt(-9.4, 19.6, 3.6)], 7, 2.2, XC) + str([pt(-11.6, 19.6, 4.3), pt(-10.6, 19.8, 4), pt(-9.7, 19.6, 4.5)], 7, 2.2, XC));
+  add("z", x0 - 0.15, x1 + 0.15, y0 - 0.15, y1, 0, 2.2, s);
+}));

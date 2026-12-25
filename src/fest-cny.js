@@ -54,6 +54,8 @@ function fest_cny() {
   const a = -19.35, b = -4.55; s += cnyTrim([[a, b, 45.7], [b, b, 45.7], [b, a, 45.7]], 5, A) + cnyRow(cnyscal("y", b + 0.1, a + 0.3, b - 0.3, 45.2, 4, 0.7), 1.85, 11, A) + cnyRow(cnyscal("x", b + 0.1, a + 0.3, b - 0.3, 45.2, 4, 0.7), 1.85, 11, A) + glow(pt(b, -12, 35.6), 190, "red", 0.4) + cnyDia((u, v) => pt(b + 0.05, -12 - u, 35.4 + v), 6.6, cnyFu, 8);
   for (const x of [-17.2, -6.8]) s += cnyBan((u, v) => pt(x + u, b + 0.05, 12 + v), 2, 15);
   s += cnyBig([-16.4, -2.4, 0], 0.9) + cnyTree([-3, -9, 0], 1) + cnyTree([-3, -13, 0], 1);
+  // zen garden: gold on the wall, lanterns on it, an orange tree on the deck
+  s += cnyTrim([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]], 3.4, A) + cnyRow([[-18.2, 18.2, 2.3], [-8.8, 18.2, 2.3]], 1.9, 7, A) + cnyTree([-4.8, 25.3, 0.8], 0.75);
   // secretfill: gold roof, lanterns under it
   s += cnyTrim([[35.35, 0.4, 19.6], [44.95, 0.4, 19.6], [44.95, -9.8, 19.6]], 4.4, A) + cnyRow(cnyscal("y", 0.4, 35.4, 44.8, 19.3, 4, 0.3), 1.85, 6.5, A) + cnyRow(cnyscal("x", 45, -9.6, 0.2, 19.1, 2, 0.6), 1.85, 9.5, A) + cnyRow([[35.6, 0.5, 3.9], [44.4, 0.5, 3.9]], 1.7, 7, A);
   // skills robot: lanterns on each step, a red scarf

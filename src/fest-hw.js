@@ -38,6 +38,8 @@ function fest_hw() {
   const string = (l, w = 9, g = 30) => hwLights(hwPath(l), 0, w, g), two = (x0, x1, y0, y1, z, n, m, drop = 0.7) => string([...scallop("y", y1, x0, x1, z, n, drop), ...scallop("x", x1, y0, y1, z, m, drop).reverse()]);
   // office: a big web on the front corner, a spider, lights under the top floor, two pumpkins at the door
   s += two(-19.35, -4.65, -19.35, -4.65, 43.8, 4, 4, 1) + hwWeb(-4.65, -4.65, 36.6, 5.6, 2.6, 0, 360, 14, 5) + hwSpider(pt(-4.6, -7.6, 32.4), 64, 2.1) + hwPump(pt(-15.6, -3.4, 0.5), 15) + hwPump(pt(-16.9, -2.6, 0), 10, 2);
+  // zen garden: lights on the wall, a ghost between the stones, pumpkins on the deck
+  s += hwLights(hwPath([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]].map((p) => pt(...p))), 0, 7, 24) + hwGhost(pt(-10.4, 21.6, 0.5), 44) + hwPump(pt(-4.8, 25.4, 0.8), 13) + hwPump(pt(-6.2, 25.4, 0.8), 9);
   // secretfill: lights round the roof, a spider on the shackle, a pumpkin on the roof, two bats
   s += hwLights(hwPath([[35.35, 0.4, 19.6], [44.95, 0.4, 19.6], [44.95, -9.8, 19.6]].map((p) => pt(...p)))) + hwSpider(pt(40.1, -4.8, 25.1), 40, 1.1) + hwPump(pt(42.6, -2.2, 19.6), 20) + hwBat(pt(44.7, -8, 17), 1.1, -12) + hwBat(pt(36.4, -7, 24), 1.3, 10);
   // robot: a witch hat
