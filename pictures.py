@@ -18,7 +18,10 @@ sets = [(V, lambda im, k: im)] + ([(V + "-night", night)] if len(sys.argv) > 3 e
 def one(k):
     n, f, i, j = k; x0, y0, x1, y1 = W*i//TX, H*j//TY, W*(i+1)//TX, H*(j+1)//TY; p = 64; X, Y = max(0, x0-p), max(0, y0-p)
     f(big.crop((X, Y, min(W, x1+p), min(H, y1+p))), 2).crop((x0-X, y0-Y, x1-X, y1-Y)).save(f"{D}/tiles{n}/{i}-{j}.webp", quality=81, method=4)
-for n, f in sets: os.makedirs(f"{D}/tiles{n}", exist_ok=True); f(half, .7).save(f"{D}/city{n}.webp", quality=83, method=5)
+os.makedirs(f"{D}/blur", exist_ok=True)
+for n, f in sets:
+    os.makedirs(f"{D}/tiles{n}", exist_ok=True); im = f(half, .7); im.save(f"{D}/city{n}.webp", quality=83, method=5)
+    im.resize((96, round(96*im.height/im.width)), Image.LANCZOS).save(f"{D}/blur/city{n}.webp", quality=50, method=6) # goes inside the page, see build.sh
 with ThreadPoolExecutor(8) as x: list(x.map(one, [(n, f, i, j) for n, f in sets for i in range(TX) for j in range(TY)]))
 for n, _ in sets:
     t = [os.path.getsize(f"{D}/tiles{n}/{i}-{j}.webp") for i in range(TX) for j in range(TY)]

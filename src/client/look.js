@@ -55,6 +55,7 @@ function skin([tm, fs]) {
   for (const [e, u] of art(tm, fs))
     if (e.getAttribute("src") !== u) {
       e.tries = 0;
+      if (e.id !== "pic") e.fetchPriority = "low"; // the city comes first
       e.src = u;
     }
 }
@@ -75,3 +76,16 @@ deco.alt = "";
 deco.className = "deco";
 document.getElementById("cars").append(deco);
 skin(want());
+// a slow network: show the blurred city at once, and everything else when the real picture is here
+const cityEl = document.getElementById("city"),
+  pic = document.getElementById("pic");
+document.body.classList.add("wait");
+cityEl.style.backgroundImage = `url(${CITY.blur[ART + SFX[TM]] || ""})`;
+pic.addEventListener(
+  "load",
+  () => {
+    document.body.classList.remove("wait");
+    cityEl.style.backgroundImage = "";
+  },
+  { once: true },
+);

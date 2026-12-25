@@ -23,6 +23,11 @@ let a,
   base,
   t = 0,
   raf = 0;
+// phones: the tower top sits under the text, and a short screen moves the city up so the lowest label stays on the screen
+function towerAt(s) {
+  const low = Math.max(...PINS.map((p) => p[1])) - TOPY;
+  return Math.min(306, Math.max($("home").getBoundingClientRect().bottom + 48, innerHeight - 9 - low * s));
+}
 function measure(stay) {
   const w = innerWidth,
     h = innerHeight,
@@ -36,7 +41,7 @@ function measure(stay) {
     a = keep({
       s: s0,
       x: (small ? 0.62 : 0.58) * w - HQ[0] * s0,
-      y: small ? 306 - TOPY * s0 : Math.max(h * 0.57 - HQ[1] * s0, 64 - TOPY * s0),
+      y: small ? towerAt(s0) - TOPY * s0 : Math.max(h * 0.57 - HQ[1] * s0, 64 - TOPY * s0),
     });
     document.body.classList.remove("moved");
   }
@@ -107,6 +112,7 @@ const TX = 8,
   tiles = new Map(),
   TOPTILE = Math.floor(((HQ[0] - V.x) / V.w) * TX) + "-" + Math.floor(((TOPY + 150 - V.y) / V.h) * TY); // the tile with the tower top stays loaded, for the move into the room
 function sharp(c = a) {
+  if (document.body.classList.contains("wait")) return; // the whole city first
   const w = V.w / TX,
     h = V.h / TY,
     on = new Set([TOPTILE]);
@@ -139,6 +145,7 @@ function sharp(c = a) {
       );
     }
 }
+pic.addEventListener("load", () => sharp(), { once: true });
 function view(c) {
   a = keep(c);
   document.body.classList.add("moved");

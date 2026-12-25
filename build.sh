@@ -13,6 +13,8 @@ shot() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O
 P=(); done_() { for p in $P; do wait $p || { print "A picture failed. The site was not written."; exit 1 }; done; P=() }
 shot "" night & P+=($!); [[ -n $FAST ]] || { shot -xmas night & P+=($!) }; done_
 if [[ -z $FAST ]]; then shot -am & P+=($!); shot -pm & P+=($!); done_; shot -xmas-am & P+=($!); shot -xmas-pm & P+=($!); done_; fi
+# the page shows a tiny blurred city until the real picture arrives
+node -e 'const fs=require("fs"),o=process.argv[1],b={};for(const f of fs.readdirSync(o+"/blur"))b[f.slice(4,-5)]="data:image/webp;base64,"+fs.readFileSync(o+"/blur/"+f,"base64");const p=o+"/index.html",s=fs.readFileSync(p,"utf8"),t=s.replace("\"blur\":{}",()=>"\"blur\":"+JSON.stringify(b));if(s===t)throw new Error("no place for the blurred city");fs.writeFileSync(p,t)' $O || exit 1
 # the big source drawings stay in out/. The site gets only what the page loads
 rsync -a --exclude='city.svg' --exclude='city-am.svg' --exclude='city-pm.svg' --exclude='city-xmas*.svg' --include='tiles*/' --include='tiles*/*.webp' --include='*.webp' --include='*.svg' --include='index.html' --exclude='*' $O/ $D/dist/ || exit 1
 cp $D/assets/share.jpg $D/dist/

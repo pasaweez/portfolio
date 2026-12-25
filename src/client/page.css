@@ -777,3 +777,37 @@ body.still * {
     animation-play-state: paused;
   }
 }
+/* until the city picture is here */
+#city {
+  background-size: 100% 100%;
+}
+body.wait #city {
+  filter: blur(10px);
+}
+body.still :is(.pin, .tip-home),
+body.wait #cars,
+body.wait #move,
+body.wait #lid {
+  visibility: hidden;
+}
+/* on phones the zoom buttons wait for the first drag, so they do not cover a label. Two fingers always zoom */
+@media (max-width: 700px) {
+  body:not(.moved) #zi,
+  body:not(.moved) #zo {
+    display: none;
+  }
+}
+@media (max-width: 359px) {
+  #home p {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+  /* only the festival name shows. A screen reader still reads the rest */
+  #fest span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
