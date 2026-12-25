@@ -1,7 +1,7 @@
 // this browser slows an idle page to 10 frames a second after one second, so each speed test is shorter than that
 // drag, glide, zoom, vehicles, the menu and the clock, on a desktop or a phone size
 const task = await createTaskSpace("city speed test", { profileId: "PROFILE" });
-const page = task.page("p1"), D = "DIST/", U = "file://" + D + "index.html", bad = [], out = {};
+const page = task.page("p1"), D = "DIST/", U = D + "index.html", bad = [], out = {};
 const ok = (n, c, x = "") => { if (!c) bad.push(n + " " + JSON.stringify(x)); };
 const cam = () => page.evaluate(() => [a.s, a.x, a.y].map((v) => +v.toFixed(3)));
 const rec = () => page.evaluate(() => { window.fr = []; let l = performance.now(); window.on = true; (function f(n) { fr.push(n - l); l = n; if (on) requestAnimationFrame(f); })(l); });
