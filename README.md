@@ -40,7 +40,8 @@ I build on macOS. I did not test other systems.
 | `src/ground.js` | Roads, river, and shadows for each time of day |
 | `src/fest*.js`, `src/xmas.js` | Festivals |
 | `src/room.js` | The office |
-| `src/page.js` | The page: camera, menu, and text |
+| `src/page.js` | The page: text, project list, and festival dates |
+| `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `office.js`, `menu.js`, and `page.css` |
 
 ## Add something
 
