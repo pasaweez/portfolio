@@ -256,9 +256,25 @@ addEventListener("pointermove", (e) => {
     zoom(f, (n[0] + other[0]) / 2, (n[1] + other[1]) / 2);
   }
 });
+// a double tap zooms in around the finger
+let tap = [-1e3, 0, 0];
+function twice(e) {
+  const [at, x, y] = tap;
+  tap = [e.timeStamp, e.clientX, e.clientY];
+  if (e.timeStamp - at > 320 || Math.hypot(e.clientX - x, e.clientY - y) > 30) return;
+  tap[0] = -1e3;
+  noClick = true;
+  let left = 12;
+  halt();
+  glide = requestAnimationFrame(function step() {
+    zoom(1.04, e.clientX, e.clientY);
+    glide = --left && t === 0 ? requestAnimationFrame(step) : 0;
+  });
+}
 for (const n of ["pointerup", "pointercancel"])
   addEventListener(n, (e) => {
     if (!down.delete(e.pointerId)) return;
+    if (n === "pointerup" && e.pointerType === "touch" && !noClick && !down.size) twice(e);
     if (!down.size) {
       document.body.classList.remove("drag");
       const l = trail.filter((p) => e.timeStamp - p[0] < 90),
