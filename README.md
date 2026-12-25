@@ -46,6 +46,7 @@ I build on macOS. I did not test other systems.
 | `src/walks.js` | Where people walk. The browser draws them |
 | `src/ground.js` | Roads, river, and shadows for each time of day |
 | `src/fest*.js`, `src/xmas.js` | Festivals |
+| `src/lights.js` | What shines at night: windows, shop signs, street lamps |
 | `src/room.js`, `src/base.js` | The office, and the tower under it |
 | `src/page.js` | The page: text, project list, and festival dates |
 | `src/client/` | What runs in the browser: `look.js` (light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |

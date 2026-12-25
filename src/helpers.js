@@ -39,4 +39,7 @@ const DAY = (x, y, z, s, c) => { const [a, b] = pt(x, y, z), w = s.length * 6.6 
 // food on shelves behind an opening on the +y face
 const shelves = (y, x0, x1, z0, z1, n, bg = "#eef6f2") => { let s = L(y, x0, x1, z0, z1, bg, "#5b7568", 0.8); const h = (z1 - z0) / n; for (let r = 0; r < n; r++) { const z = z0 + r * h; s += L(y, x0, x1, z, z + 0.12, "#a9c8c2"); for (let x = x0 + 0.2; x < x1 - 0.4; ) { const w = 0.3 + rnd() * 0.35, k = h * (0.4 + rnd() * 0.35), c = pick(["#cf5745", "#e0a04a", "#8db163", "#6d8299", "#ecdcb6", "#cf8296", "#7a5a8c"]); s += L(y, x, Math.min(x + w, x1 - 0.1), z + 0.12, z + 0.12 + k, c, dk(c, 0.45), 0.5); x += w + 0.12; } } return s; };
 const people = (l) => l.forEach(([x, y]) => person(x, y));
-
+const hash2 = (a, b) => { let h = (Math.imul(Math.round(a) + 512, 374761393) + Math.imul(Math.round(b) + 512, 668265263)) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+// what shines at night. on(colour, drawing) marks a drawing, and lights.js reads the mark. glim() picks a lamp for a window, or none
+const on = (c, s) => (c ? s.replace(/<(path|text) /g, `<$1 data-l="${c}" `) : s), WARM = ["#ffd68a", "#ffc873", "#ffe4ae", "#ffbd62", "#e9f1ff"];
+const glim = (a, b, share, dim = 0) => { const h = hash2(a, b); return h % 100 < share ? mix(WARM[(h >>> 9) % 5], "#000000", 0.08 + ((h >>> 5) % 4) * 0.07 + dim * 0.3) : ""; };

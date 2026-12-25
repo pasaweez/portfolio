@@ -6,6 +6,7 @@ const file = (b) => `<svg xmlns="http://www.w3.org/2000/svg" class="iso" viewBox
 const out = (n, s) => { writeFileSync(new URL(n, import.meta.url), s); console.log(n, Math.round(s.length / 1024), "KB"); };
 const VS = XM ? "-xmas" : ""; // the Christmas run writes its own pictures and stops there
 for (const [t, n] of process.env.FAST ? [["day", ""]] : [["am", "-am"], ["day", ""], ["pm", "-pm"]]) out(`city${VS}${n}.svg`, file(CITY[t]));
+out(`city${VS}-lights.svg`, file(LIGHTS).replace(/<style>.*?<\/style>/s, (t) => t.replace(/#[0-9a-fA-F]{3,6}\b/g, "#000000")).replace("<defs>", "<defs>" + GL));
 // small pictures carry only the colours they use
 const CLS = (css2 + matCss).match(/\.m-[^{]+\{[^}]*\}/g), slim = (b, x, d = "") => `<svg xmlns="http://www.w3.org/2000/svg" class="iso" viewBox="${x.join(" ")}" width="${x[2]}" height="${x[3]}"><style>${(K.ISO_CSS + CLS.filter((c) => b.includes(c.slice(1, c.indexOf("{")) + '"') || b.includes(c.slice(1, c.indexOf("{")) + " ")).join("") + (b.includes("<text") ? 'svg text{font-family:"Avenir Next",Avenir,"Helvetica Neue",Arial,sans-serif}' : "") + ".iso-line{stroke-width:.65px}.moto *{vector-effect:non-scaling-stroke}").replaceAll("&", "&amp;").replaceAll("<", "&lt;")}</style>${d}${b}</svg>`;
 const gradDefs = `<defs>${cold}${[...defs.values()].map((d) => d.split("|")[0]).join("")}</defs>`, FULL = [VX, VY, W, H], pair = (n, t) => { writeFileSync(new URL(n + VS + ".svg", import.meta.url), t); writeFileSync(new URL(n + VS + "-night.svg", import.meta.url), nightSvg(t)); return Math.round(t.length / 1024); };
