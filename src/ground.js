@@ -16,10 +16,17 @@ const DECKS = [];
       + q([pt(x, bankB(x)), pt(u, bankB(u)), pt(u, 84), pt(x, 84)], C0.lawn) + q([pt(x, bankB(x)), pt(u, bankB(u)), pt(u, bankB(u) + 1.7), pt(x, bankB(x) + 1.7)], "#e8dfca"); }
   for (let i = 0; i < 92; i++) { const x = -230 + ((i * 61) % 580), y = 62.5 + ((i * 7.3) % 14.5), l = 2.4 + (i % 3) * 1.3; if (!onBridge(x, 5)) G += line([pt(x, y, WZ), pt(x + l, y, WZ)], fog("#b9d9d9", x, y, 0.55), 2); }
   for (const [a, b] of BRIDGES) { const c = fog("#e6ddca", a, 69), r = fog(C0.road, a, 69); let q = ""; G += poly([pt(b, 57.5, WZ), pt(b + 3, 57.5, WZ), pt(b + 3, 80, WZ), pt(b, 81, WZ)], "#3f6466", "none", 0, ' opacity=".3"'); q += poly([pt(b, 56), pt(b, 83), pt(b, 81, -1), pt(b, 58, -1)], dk(c, 0.18)) + [63.5, 69.5, 75.5].map((y) => R(b, y - 0.6, y + 0.6, WZ, -0.9, dk(c, 0.3))).join("") + T(0, a, b, 53.8, 84.2, r, r, 0.7) + T(0, a, a + 1.6, 55, 83.5, c) + T(0, b - 1.6, b, 55, 83.5, c); for (let y = 58; y < 82; y += 5) q += T(0, (a + b) / 2 - 0.1, (a + b) / 2 + 0.1, y, y + 2.4, "#d8d6cf"); DECKS.push(q); G += q; } }
-// shadows. The left walls are always the bright ones, so the sun stays on the left: a long shadow up in the morning, a short one by day, a long one down in the evening
-const SUN = { am: [0.12, -1.02, 0.2], day: [0.42, -0.34, 0.24], pm: [1.08, -0.12, 0.25] };
-function shadows(t) { const [ux, uy, o] = SUN[t]; let s = ""; const cast = (x0, x1, y0, y1, h) => { const w = Math.min(h, 27), c = fog("#4a454e", (x0 + x1) / 2, (y0 + y1) / 2, 0.8), q = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; s += poly(hullOf([...q.map(([x, y]) => pt(x, y)), ...q.map(([x, y]) => pt(x + ux * w, y + uy * w))]), c); };
-  for (const b of [...SH, ...LOW]) cast(...b); for (const [, , b] of BLD) if (b[5] > 6) cast(b[0], b[1], b[2], b[3], b[5]); cast(HX - 7.4, HX + 7.4, HY - 7.4, HY + 7.4, 48);
-  for (const [x, y, r, h] of RAINS) { const l = ell(x, y, 0, r * 0.95, 12), k = h * 0.8; s += poly(hullOf([...ell(x + ux * k * 0.5, y + uy * k * 0.5, 0, r * 0.8, 12), ...ell(x + ux * k, y + uy * k, 0, r * 0.9, 12)]), fog("#4a454e", x, y, 0.8)); }
-  s += T(0, -300 + 6.4 * ux, 300 + 6.4 * ux, 8.4 + 6.4 * uy, 10.6 + 6.4 * uy, "#4a454e") + poly(hullOf([[ST[0], 5], [ST[1], 5], [ST[1], 14], [ST[0], 14]].flatMap(([x, y]) => [pt(x + 9 * ux, y + 9 * uy), pt(x + 12 * ux, y + 12 * uy)])), "#4a454e");
-  return `<g opacity="${o}">${s}</g>`; }
+// what throws a shadow on the ground. The page draws the shadows, because the sun moves (client/light.js).
+// a block: [x0, x1, y0, y1, height of the lower edge, of the upper edge, colour]. A tree: [x, y, radius, height, colour]
+const TINTS = [...Array(12)].map((_, i) => mix("#4a454e", PALE, i / 12)); // paler far away
+const CASTS = (() => {
+  const out = [], tint = (x, y) => Math.round(haze(x, y) * 0.8 * 12), block = (x0, x1, y0, y1, lo, hi) => out.push([x0, x1, y0, y1, lo, Math.min(hi, 27), tint((x0 + x1) / 2, (y0 + y1) / 2)]);
+  for (const [x0, x1, y0, y1, h] of [...SH, ...LOW]) block(x0, x1, y0, y1, 0, h);
+  for (const [id, , b] of BLD) if (b[5] > 6) block(b[0], b[1], b[2], b[3], 0, id === "pukpui" ? 12 : b[5]); // not the ball on the roof of Pukpui
+  block(HX - 7.4, HX + 7.4, HY - 7.4, HY + 7.4, 0, 48);
+  for (let x = -300; x < 300; x += 20) block(x, x + 20, 8.4, 10.6, 6.4, 6.4); // the train line
+  block(ST[0], ST[1], 5, 14, 9, 12);
+  for (const [x, y, r, h] of RAINS) out.push([x, y, r, h, tint(x, y)]);
+  return out.map((c) => c.map((v) => +v.toFixed(1)));
+})();
+const ISO = [...pt(0, 0), ...pt(1, 0).map((v, i) => v - pt(0, 0)[i])].map((v) => +v.toFixed(4)); // from metres to the picture. Made here, because the room changes the camera later

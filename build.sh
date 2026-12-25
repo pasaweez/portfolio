@@ -10,13 +10,15 @@ node $O/build.mjs "$@" || exit 1
 shot() { [[ -z $2 ]] || shot_ $1-lights || return 1
   shot_ $1 && uv run --no-project --with pillow,numpy python -I $D/pictures.py $O "$1" $2 }
 shot_() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/city$1.svg' style='display:block;width:6000px'>" > $T/a.html
-  $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=2 --timeout=30000 --screenshot=$O/city$1-2.png "file://$T/a.html" 2>$T/log || { tail -5 $T/log; return 1 } }
+  $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=${2:-2} --timeout=30000 --screenshot=$O/city$1${3--2}.png "file://$T/a.html" 2>$T/log || { tail -5 $T/log; return 1 } }
 clear_() { local T=$(mktemp -d); print "<body style='margin:0'><img src='file://$O/$1.svg' style='display:block;width:6000px'>" > $T/a.html
   $C --hide-scrollbars --allow-file-access-from-files --user-data-dir=$T/u --window-size=6000,5300 --force-device-scale-factor=$2 --default-background-color=00000000 --timeout=30000 --screenshot=$O/$1.png "file://$T/a.html" 2>$T/log || { tail -5 $T/log; return 1 }
   uv run --no-project --with pillow,numpy python -I $D/pictures.py $O $3 $1 }
 P=(); done_() { for p in $P; do wait $p || { print "A picture failed. The site was not written."; exit 1 }; done; P=() }
 shot "" night & P+=($!); [[ -n $FAST ]] || { shot -xmas night & P+=($!) }; done_
-if [[ -z $FAST ]]; then shot -am & P+=($!); shot -pm & P+=($!); done_; shot -xmas-am & P+=($!); shot -xmas-pm & P+=($!); done_; fi
+# the map of the ground and the walls, for the light of the sun
+map_() { shot_ $1-map 1 "" && uv run --no-project --with pillow,numpy python -I $D/pictures.py $O map "$1" }
+map_ "" & P+=($!); [[ -n $FAST ]] || { map_ -xmas & P+=($!) }; done_
 # what lies over the city: the shapes that hide vehicles, and the festivals. A few at a time
 for f in $O/mask-*.svg(:t:r); do clear_ $f 1 sheet & P+=($!); [[ $#P -lt 5 ]] || done_; done; done_
 for f in $O/fest-${FAST:+plain-}*.svg(:t:r); do clear_ $f 2 over & P+=($!); [[ $#P -lt 4 ]] || done_; done; done_
