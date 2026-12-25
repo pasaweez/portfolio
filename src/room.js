@@ -15,7 +15,7 @@ function bigPlant(x, y, h) { // broad leaves on stems
   return s;
 }
 // ---- shell ----
-let S = `<g id="edge">${box("oakd", -0.16, rw, -0.16, rd, -0.42, 0, { tone: "mid" })}</g>` + T(0, 0, rw, 0, rd, "#e3c9a3");
+let S = `<g id="edge">${box("oakd", -0.16, rw, -0.16, rd, -0.42, 0, { tone: "mid" })}${poly([pt(-0.16, rd, 0), pt(rw, rd, 0), pt(rw, -0.16, 0), pt(rw, -0.16, -0.42), pt(rw, rd, -0.42), pt(-0.16, rd, -0.42)], "#141d3d", "none", 0, ' class="nt" opacity=".5"')}</g>` + T(0, 0, rw, 0, rd, "#e3c9a3");
 for (let y = 0.3, k = 0; y < rd; y += 0.3, k++) { S += line([pt(0, y), pt(rw, y)], "#cfb18a", 0.6); for (let x = ((k * 1.37) % 2.6); x < rw; x += 2.6) S += line([pt(x, y - 0.3), pt(x, y)], "#cfb18a", 0.6); }
 for (let i = 0; i < 46; i++) { const k = Math.floor(rnd() * (rd / 0.3 - 1)), x = ((k * 1.37) % 2.6) + 2.6 * Math.floor(rnd() * 4); if (x + 2.6 < rw) S += T(0, x + 0.01, x + 2.59, k * 0.3 + 0.01, k * 0.3 + 0.29, pick(["#dfc39b", "#e7cfab", "#dcbf96"])); }
 // sun from the window

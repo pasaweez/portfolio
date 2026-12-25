@@ -795,9 +795,6 @@ body:not(.night) .nt,
 body.night #room [fill="#fff3d0"] {
   display: none;
 }
-body.night #edge {
-  filter: brightness(0.55);
-}
 body.night {
   --accent: #a6d9bd;
 }
