@@ -292,7 +292,11 @@ body.busy #ctl {
 #back {
   position: absolute;
   inset: 0;
-  background: var(--room);
+  /* haze over the city behind the room, thicker behind the text */
+  --text: 130px;
+  --thin: color-mix(in srgb, var(--room) 42%, transparent);
+  --thick: color-mix(in srgb, var(--room) 88%, transparent);
+  background: linear-gradient(var(--thick) var(--text), var(--thin) calc(var(--text) + 170px));
   opacity: 0;
   pointer-events: none;
 }
@@ -728,6 +732,9 @@ cite {
   #off nav a {
     padding: 7px 0;
   }
+  #back {
+    --text: 215px;
+  }
   #mist {
     background: linear-gradient(var(--day-b3) 0, var(--day-80) 40px, var(--day-00) 80px);
   }
@@ -769,6 +776,12 @@ cite {
   .md {
     padding: 12px 16px 28px;
   }
+}
+body.am {
+  --room: #dedacf;
+}
+body.pm {
+  --room: #e5d0ba;
 }
 body.night {
   --mist: var(--night);
