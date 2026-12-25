@@ -47,7 +47,9 @@ function fest_sk() {
   // office: one long garland under the top floor, a pair at the door
   { const a = -19.35, b = -4.65, z = 43.9; s += skRope([...scallop("y", b, a, b, z, 3, 1.7), ...scallop("x", b, a, b, z, 3, 1.7).reverse()], 11, 62); for (let i = 0; i <= 3; i++) { const u = a + ((b - a) * i) / 3; s += skTail(pt(u, b + 0.1, z), 2); if (i < 3) s += skTail(pt(b + 0.1, u, z), 2); } s += skMalai(pt(-14.6, -2.7, 3.7), 0.8); }
   // duck tower: a garland in its beak, flags on the roof line
-  s += flags("y", -0.48, -50, -33.8, 17.4, 4) + flags("x", -33.76, -6.69, -0.48, 17.4, 2, 5) + skMalai([pt(-48.2, 1.4, 20.5)[0], pt(-48.2, 1.4, 20.5)[1] - 4], 1.9);
+  s += flags("y", -0.48, -50, -33.8, 17.4, 4) + flags("x", -33.76, -3.4, -0.48, 17.4, 1, 5) + skMalai([pt(-48.2, 1.4, 20.5)[0], pt(-48.2, 1.4, 20.5)[1] - 4], 1.9);
+  // papermile: a jasmine rope round the roof, a garland on the corner
+  s += skRope([...scallop("y", -0.65, -31.4, -21.6, 18, 3, 0.35), ...scallop("x", -21.6, -6.8, -0.65, 18, 2, 0.8).reverse()], 7, 40) + skMalai(pt(-21.6, -0.6, 17.9), 1.1);
   // zen garden: a jasmine rope on the wall, a garland on the tall stone
   s += skRope([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]].map((p) => pt(...p)), 6, 40) + skMalai(pt(-15.7, 20.4, 2.2), 0.75);
   // secretfill: a jasmine rope round the roof, a garland on the shackle
@@ -63,7 +65,7 @@ function fest_sk() {
   // people, barrels, puddles in a few places. Drawn from the back to the front
   const Q = [], add2 = (q) => q && Q.push(q), tub = (x, y, k, c) => skV(x, y, 0.8) && Q.push([x + y, skTub(x, y, k, c)]), pud = (x, y, r) => skV(x, y, 0.1) && Q.push([-99, skPud(x, y, r)]), spl = (x, y, z, k) => Q.push([x + y + 0.6, skSplash(pt(x, y, z), k)]);
   const fight = (x, y, i, w = 4) => { pud(x, y, 1.7); tub(x - 0.3, y - 0.5, 1.5, SKC[2]); const m = [[x + w * 0.8, y - w * 0.8], [x - w, y + w * 0.6], [x + w * 0.5, y + w * 0.7], [x - w * 0.3, y - w]], at = (j) => skV(...m[j], 1.2) && skV(...m[j], 0.1), A = pt(...m[1], 1.4), B = pt(...m[0], 1.5); if (at(0)) { add2(skMan(...m[0], i, -1, null)); if (at(1)) spl(...m[0], 1.4, 0.8); } if (at(1)) add2(skMan(...m[1], i + 1, 1, at(0) && [B[0] - 5, B[1]], { up: 40 })); if (at(2)) add2(skMan(...m[2], i + 2, -1, at(1) && [A[0] + 8, A[1] - 3], { up: 26 })); if (at(3)) add2(skMan(...m[3], i + 3, 1, null, { bowl: true })); };
-  fight(-26, -8.4, 0, 2.9); fight(-15.4, 21.4, 1, 2.9); fight(-41, 48, 4, 3); fight(-55, 41.6, 3, 2.6); fight(-1, -12, 3, 2.4); fight(53.5, 41.2, 1, 2.2); fight(59, 30, 0, 2); fight(-34, 82.4, 2, 2.6); fight(54, 82.6, 3, 2.4); fight(-90, 27, 1, 3.4); fight(-41, 1.6, 0, 2.2);
+  fight(-15.4, 21.4, 1, 2.9); fight(-41, 48, 4, 3); fight(-55, 41.6, 3, 2.6); fight(-1, -12, 3, 2.4); fight(53.5, 41.2, 1, 2.2); fight(59, 30, 0, 2); fight(-34, 82.4, 2, 2.6); fight(54, 82.6, 3, 2.4); fight(-90, 27, 1, 3.4); fight(-41, 1.6, 0, 2.2);
   // the big jet of the giant gun lands on the square
   pud(31.4, 33.4, 2.3); Q.push([200, glow(pt(31.4, 33.4), 90, "blue", 0.6) + skWater(pt(42.4, 36.9, 11.7), pt(31.4, 33.4, 0.4), 90, 13) + skSplash(pt(31.4, 33.4, 0.2), 2.3)]);
   s += Q.sort((a, b) => a[0] - b[0]).map((q) => q[1]).join("");

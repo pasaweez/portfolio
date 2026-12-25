@@ -137,3 +137,29 @@ own(78, () => place(1.15, 6.5, -2.87, "zen-garden-banner", () => {
   if (XM) s += xsc(1.15, () => str([pt(x0 + 0.2, d, W + 0.25), pt(x0 + 0.2, y0 + 0.2, W + 0.25), pt(x1, y0 + 0.2, W + 0.25)], 8) + swag("y", y1, x0, x1, g + 0.25, 5, 0.3, 4) + santa(-19.35, 19.95, g + 1.6, 26, 21) + santa(-12.55, 21.25, g + 1.3, 27, 21) + str([pt(-11.7, 19.6, 3.4), pt(-10.6, 19.8, 3.1), pt(-9.4, 19.6, 3.6)], 7, 2.2, XC) + str([pt(-11.6, 19.6, 4.3), pt(-10.6, 19.8, 4), pt(-9.7, 19.6, 4.5)], 7, 2.2, XC));
   add("z", x0 - 0.15, x1 + 0.15, y0 - 0.15, y1, 0, 2.2, s);
 }));
+// a sheet of paper on the front, with a square of pastel dust, a distance and a route written by hand. A running track on the roof
+own(79, () => place(1, 0, 0, "papermile", () => {
+  const x0 = -31.2, x1 = -21.8, y0 = -9.8, y1 = -1, z1 = 17.6, C = "#e2ab8c", my = (y0 + y1) / 2, w = (x1 - x0 - 1) / 4, F = y1 + 0.25, PAPER = "#fdfcf8", PEN = "#2d3338";
+  let s = box(mm(C), x0, x1, y0, y1, 0, z1, { tone: "hi" });
+  // ground floor: a glass front, a door on the side
+  s += on("#ffe2a2", L(y1, x0 + 0.5, x1 - 0.5, 0.4, 3.5, "#f6dfa6", "#f3f7f9", 1.4)); for (let i = 1; i < 4; i++) s += line([pt(x0 + 0.5 + i * w, y1, 0.4), pt(x0 + 0.5 + i * w, y1, 3.5)], "#f3f7f9", 1.4);
+  s += on("#e8c98c", R(x1, y1 - 3, y1 - 0.8, 0, 3, "#dcc08a", "#dbe8ee", 1.4)) + box("wht", x0 - 0.2, x1 + 0.2, y1, y1 + 0.35, 4, 4.4, { tone: "hi" });
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) { const a = y0 + 0.7 + i * 2, z = 5 + j * 2.5; s += on(glim(j * 41 + 7, i * 57 + 300, 55, 0.3), R(x1, a, a + 1.4, z, z + 1.6, "#f4e6d8", "#a8674f", 0.6)); }
+  // the sheet. The dust is dense at the bottom and thin at the top: soft bands first, then the grains
+  const a = x0 + 0.25, b = x1 - 0.25, u0 = a + 0.65, u1 = b - 0.65, v0 = 8.7, v1 = 16.6, NP = "#8f8c84", day = (t) => mix(PAPER, "#4f94b8", 0.05 + 0.8 * (1 - t) ** 1.6), dim = (t) => mix(NP, "#1f5f94", 0.05 + 0.9 * (1 - t) ** 1.6);
+  s += box("wht", a, b, y1, F, 4.9, 17.3, { tone: "hi" }) + on(NP, L(F, a, b, 4.9, 17.3, PAPER, "#b9c3c7", 0.6));
+  for (let i = 0; i < 14; i++) s += on(dim((i + 0.5) / 14), L(F, u0, u1, v0 + ((v1 - v0) * i) / 14, v0 + ((v1 - v0) * (i + 1)) / 14 + 0.02, day((i + 0.5) / 14)));
+  for (let i = 0; i < 620; i++) { const t = rnd() ** 1.8, q = 0.09 + rnd() * 0.15, x = u0 - 0.12 + rnd() * (u1 - u0 + 0.24 - q), z = v0 - 0.08 + t * (v1 - v0), c = t < 0.4 && chance(0.25) ? "#b9dbe6" : pick(["#2f7da8", "#1f5f8e", "#3f93b8", "#2a6f9f", "#6db3cb"]); s += on(mix(c, "#12284a", 0.25), L(F, x, x + q, z, z + q, c)); }
+  // written by hand: the strokes are lines, so no font is needed
+  const pen = (x, l) => line(l.map(([p, q]) => pt(u0 + (x + p * 1.5 + q * 0.2) * 0.86, F, 6.2 + q * 1.4)), PEN, 3);
+  s += [[0, [[0, 1], [0.55, 0.98], [0.15, 0]]], [0.85, [[0, 0.02], [0.04, 0.02]]], [1.25, [[0.6, 1], [0.12, 0.96], [0.05, 0.55], [0.42, 0.6], [0.52, 0.28], [0.28, 0], [0, 0.1]]], [2.75, [[0, 1], [0, 0]]], [2.75, [[0.4, 0.6], [0.02, 0.28], [0.42, 0]]], [3.6, [[0, 0], [0, 0.56], [0.3, 0.52], [0.3, 0], [0.3, 0.52], [0.62, 0.5], [0.62, 0]]]].map(([x, l]) => pen(x, l)).join("");
+  const way = [...Array(49)].map((_, i) => { const t = (i * 6.2832) / 48, r = 1 + 0.17 * Math.sin(4 * t + 0.6); return pt(u1 - 1.25 + 1.05 * r * Math.cos(t), F, 6.8 + 0.95 * r * Math.sin(t)); });
+  s += line(way, PEN, 3) + on("#4aa3d8", discL(u1 - 0.12, F, 6.95, 0.28, "#2f7da8"));
+  // two clips hold the sheet at the roof
+  s += box("wht", x0 - 0.2, x1 + 0.2, y0 - 0.2, y1 + 0.3, z1, z1 + 0.5, { tone: "hi" });
+  const Z = z1 + 0.5, cx = (x0 + x1) / 2, oval = (k) => [...Array(48)].map((_, i) => { const t = (i * 6.2832) / 48, f = (v) => Math.sign(v) * Math.abs(v) ** 0.72; return pt(cx + (4.3 - k) * f(Math.cos(t)), my + (4 - k) * f(Math.sin(t)), Z); });
+  s += T(Z, x0 + 0.1, x1 - 0.1, y0 + 0.1, y1, "#9dbb7a", "#7f9f64", 0.6) + poly(oval(0), "#cf7a5f", "#fbf3ea", 1.6) + [0.5, 1].map((k) => poly(oval(k), "none", "#f3d9cc", 1.1)).join("") + poly(oval(1.5), "#a9c78a", "#fbf3ea", 1.6) + (XM ? "" : greens(cx - 1.2, cx + 1.2, my - 0.8, my + 0.8, Z, 3, 0.8));
+  for (const u of [x0 + 2.1, x1 - 2.1]) s += line([pt(u - 0.4, F, 17.7), pt(u - 0.3, F, 18.9), pt(u + 0.3, F, 18.9), pt(u + 0.4, F, 17.7)], "#8d979d", 2.6) + poly([pt(u - 0.85, F + 0.1, 16.95), pt(u + 0.85, F + 0.1, 16.95), pt(u + 0.6, F + 0.1, 17.95), pt(u - 0.6, F + 0.1, 17.95)], "#3a444b", "#222a30", 0.8);
+  if (XM) s += edges(x0, x1, y0, y1, 4.5, z1, 9) + swag("x", x1 + 0.2, y0, y1, Z, 3, 0.8, 5) + swag("y", y1 + 0.35, x0, x1, 4.2, 4, 0.5, 4) + xbow(pt(cx, F + 0.1, 17.6), 3) + [x0 + 0.2, x1 - 0.2].map((x) => cane(pt(x, y1 + 0.1, 0), pt(x, y1 + 0.1, 3.9))).join("") + fir(cx, my, Z, 1.3, 3.2);
+  add("m", x0 - 0.2, x1 + 0.2, y0 - 0.2, y1 + 0.35, 0, 19, s);
+}));

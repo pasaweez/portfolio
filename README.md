@@ -24,7 +24,7 @@ FAST=1 zsh build.sh   # only the plain city by day and night, about 1 minute
 
 Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`17:30`, or `am`, `day`, `pm`, `night`) to pick a look.
 
-The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 15. To build more often, set `GH_TOKEN`.
+The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 24. To build more often, set `GH_TOKEN`.
 
 I build on macOS. I did not test other systems.
 
