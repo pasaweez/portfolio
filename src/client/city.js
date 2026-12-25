@@ -104,28 +104,48 @@ function sprite(p, w, h) {
   if (p.size !== size) paintSoon();
   return p.art;
 }
-// cuts a shape out of the vehicles. The shape comes in parts on a sheet (pictures.py packs it)
-function cut(name) {
+// the shapes that hide vehicles and people. Each comes in parts on a sheet (pictures.py packs it).
+// Without all of them a car would drive over the buildings, so nothing moves in the city until they are here
+const hides = () => [
+  "mask-a",
+  "mask-b",
+  "mask-w0",
+  "mask-w1",
+  "mask-w2",
+  ...(FS || TM === "night" ? ["mask-fest"] : []),
+];
+function ready(name) {
   const p = art[name];
-  if (!p) return;
-  const size = Math.min(1, sizeFor(cam.s * dots())),
-    keep = CITY.parts[p.of];
+  if (!p) return false;
+  const size = Math.min(1, sizeFor(cam.s * dots()));
   if (p.size !== size && !p.busy) {
     p.busy = true;
-    const w = p.img.naturalWidth * size,
-      h = p.img.naturalHeight * size;
-    createImageBitmap(p.img, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }).then(
-      (b) => {
-        p.art?.close();
+    const w = Math.round(p.img.naturalWidth * size),
+      h = Math.round(p.img.naturalHeight * size),
+      done = (b) => {
+        free(p.art);
         Object.assign(p, { art: b, size, busy: false });
-        if (art[name] !== p) b.close();
+        if (art[name] !== p) {
+          free(b);
+          p.art = null;
+        }
         paintSoon();
-      },
-      () => {}, // stays busy: the city is fine without it
-    );
+      };
+    createImageBitmap(p.img, { resizeWidth: w, resizeHeight: h, resizeQuality: "high" }).then(done, () => {
+      const c = document.createElement("canvas"); // a browser that can not do it that way
+      c.width = w;
+      c.height = h;
+      c.getContext("2d").drawImage(p.img, 0, 0, w, h);
+      done(c);
+    });
   }
-  if (!p.art || art[name] !== p) return;
-  const nx = Math.ceil(V.w / 100),
+  return !!p.art;
+}
+function cut(name) {
+  const p = art[name];
+  if (!p?.art) return;
+  const keep = CITY.parts[p.of],
+    nx = Math.ceil(V.w / 100),
     z = p.size;
   ink2.globalCompositeOperation = "destination-out";
   keep.forEach((k, n) => {
@@ -231,6 +251,17 @@ function people(layer) {
       }
   cut("mask-w" + layer);
 }
+function traffic() {
+  // from the back to the front: what stands in front of a road or a walk also hides everything behind it
+  people(0);
+  for (const near of [false, true]) {
+    for (const l of CITY.lanes) if (l.near === near) for (const v of ride(l)) thing(ink2, ...v);
+    cut(near ? "mask-b" : "mask-a");
+    people(near ? 2 : 1);
+  }
+  cut("mask-fest");
+  ink.drawImage(shelf, 0, 0);
+}
 function paint(moved) {
   const d = dots(),
     w = Math.round(innerWidth * d),
@@ -267,15 +298,7 @@ function paint(moved) {
   }
   ink.globalAlpha = 1;
   ink2.clearRect(0, 0, w, h);
-  // from the back to the front: what stands in front of a road or a walk also hides everything behind it
-  people(0);
-  for (const near of [false, true]) {
-    for (const l of CITY.lanes) if (l.near === near) for (const v of ride(l)) thing(ink2, ...v);
-    cut(near ? "mask-b" : "mask-a");
-    people(near ? 2 : 1);
-  }
-  cut("mask-fest");
-  ink.drawImage(shelf, 0, 0);
+  if (hides().map(ready).every(Boolean)) traffic();
   for (const v of trains()) thing(ink, ...v);
   thing(ink, "station", ...CITY.station);
   if (t === 0) thing(ink, "roof", ...CITY.roof); // when the office opens, the roof is a picture that flies away
@@ -299,18 +322,28 @@ requestAnimationFrame(function tick(n) {
 // so an empty dot in it means that the drawings are gone: load them again
 let healing = false;
 const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-probe.canvas.width = probe.canvas.height = 1;
+probe.canvas.width = probe.canvas.height = 16;
+const blank = (img, x, y, w, h) => {
+  probe.clearRect(0, 0, 16, 16);
+  probe.drawImage(img, x, y, w, h, 0, 0, 16, 16);
+  return !probe.getImageData(0, 0, 16, 16).data.some((v, i) => i % 4 === 3 && v);
+};
 async function heal() {
   if (!base || healing || document.hidden) return;
-  probe.clearRect(0, 0, 1, 1);
-  probe.drawImage(base, base.width >> 1, base.height >> 1, 1, 1, 0, 0, 1, 1);
-  if (probe.getImageData(0, 0, 1, 1).data[3]) return;
+  // an empty shape hides nothing: make it again from its file
+  for (const p of hides().map((k) => art[k]))
+    if (p?.art && blank(p.art, 0, 0, p.art.width, p.art.height)) {
+      free(p.art);
+      Object.assign(p, { art: null, size: 0 });
+      paintSoon();
+    }
+  if (!blank(base, base.width >> 1, base.height >> 1, 1, 1)) return;
   healing = true;
   const n = [TM, FS, SUN],
     lost = base;
   blur.src = CITY.blur[ART + SFX[TM]];
   dropTiles(true);
-  for (const p of Object.values(art)) Object.assign(p, { size: 0, busy: false });
+  for (const p of Object.values(art)) Object.assign(p, { art: null, size: 0, busy: false });
   paintSoon();
   more = {};
   const p = await piece("base", "", n);

@@ -41,7 +41,7 @@ async function change() {
   const have = fs === FS ? { ...more, [TM]: base } : {},
     lack = kinds(l).filter((k) => !have[k] || (k === tm && have[k].width < base.width)),
     dusk = (l.dark > 0 && l.dark < 1) !== !!art["roof~"];
-  if (!lack.length && !dusk && art.roof && tm === TM && fs === FS) return wear(n, have, art);
+  if (!lack.length && !dusk && !torn && art.roof && tm === TM && fs === FS) return wear(n, have, art);
   const [got, art2] = await Promise.all([Promise.all(lack.map((k) => whole(k, tm, fs))), dress(tm, fs, l)]),
     all = Object.fromEntries(lack.map((k, i) => [k, got[i]]).filter(([, p]) => p));
   if (my !== turn) {

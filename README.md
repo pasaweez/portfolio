@@ -18,8 +18,8 @@ You need `node`, [`uv`](https://docs.astral.sh/uv/), `zsh`, `rsync`, and a headl
 
 ```sh
 npx playwright install chromium-headless-shell
-zsh build.sh          # writes the site to dist/, about 3 minutes
-FAST=1 zsh build.sh   # only the plain city by day and night, about 15 seconds
+zsh build.sh          # writes the site to dist/, about 6 minutes
+FAST=1 zsh build.sh   # only the plain city by day and night, about 1 minute
 ```
 
 Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`17:30`, or `am`, `day`, `pm`, `night`) to pick a look.

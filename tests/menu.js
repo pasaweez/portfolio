@@ -19,7 +19,7 @@ await page.reload(); ok("kept on reload", (await st()).tm === "day" && (await st
 out.sun = await page.evaluate(() => ["2026-12-25", "2026-06-21"].map((d) => sunTimes(new Date(d + "T12:00:00+07:00"))));
 out.light = await page.evaluate(() => [420, 780, 1035, 1085, 1260].map((m) => { const l = lightAt(momentOf(m, new Date("2026-12-25T12:00:00+07:00"))); return [l.dark, l.walls, l.shadow[0], l.warm].map((v) => +v.toFixed(2)); }));
 // the shadows start at the buildings: the shadow of the office tower covers the foot of the tower
-ok("shadow under the tower", await page.evaluate(() => { const all = [...shadowsAt([0, 0]).values()], [x, y] = CITY.tower; return all.some((s) => ink.isPointInPath(s, x, y)) && !all.some((s) => ink.isPointInPath(s, x, y + 300)); }));
+ok("shadow under the tower", await page.evaluate(() => { const all = [...shadowsAt([0, 0]).values()], [x, y] = CITY.tower; return all.some((s) => ink.isPointInPath(s, x, y)) && !all.some((s) => ink.isPointInPath(s, x, y + 200)); }));
 // a drag over the whole day, faster than the pictures load, ends with the light of the last place
 await page.evaluate(async () => { for (let m = 300; m <= 1100; m += 20) { const e = look.elements.time; e.value = m; e.dispatchEvent(new Event("input", { bubbles: true })); await new Promise((r) => setTimeout(r, 12)); } }); await page.waitForFunction(() => PICK.time === 1100 && SUN.up === want()[2].up && kinds(SUN).every((n) => n === TM || more[n]), undefined, { timeout: 9000 }); ok("fast drag", !(await st()).broken.length, await st());
 await page.evaluate(() => $("live").click()); ok("back to now", (await page.evaluate(() => PICK.time)) === "auto");

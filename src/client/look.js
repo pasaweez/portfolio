@@ -97,6 +97,7 @@ async function whole(kind, tm, fs) {
 }
 // the small pictures of a look. At dusk the city has both the day and the night one: the second has a "~" after its name.
 // A picture that the city has already is used again
+let torn = false; // a picture did not come. The next check asks again
 async function dress(tm, fs, l) {
   const A = fs === "xmas" ? "-xmas" : "",
     end = (k) => (k === "night" ? "-night" : ""),
@@ -114,6 +115,7 @@ async function dress(tm, fs, l) {
       return [k, img && { u, of: u.split(".")[0], img }];
     }),
   );
+  torn = all.some(([, p]) => !p);
   return Object.fromEntries(all.filter(([, p]) => p));
 }
 // the colour of low sun over everything: pale yellow in the morning, orange and pink in the evening
