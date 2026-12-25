@@ -8,7 +8,7 @@ r() { sed "s|createTaskSpace(\"|&$$ |;s|MODE|$2|g;s|DIST|http://127.0.0.1:$PORT|
 L=$D/out/test.log; : > $L
 r speed x >> $L
 P=() # wait for the tests only, not for the server
-for t in "city dark" "city light" "touch x" "menu x"; do r ${=t} >> $L & P+=($!); done; wait $P; P=()
+for t in "city dark" "city light" "touch x" "menu x" "project x"; do r ${=t} >> $L & P+=($!); done; wait $P; P=()
 for t in "edges dark" "edges light" "phone dark" "phone light"; do r ${=t} >> $L & P+=($!); done; wait $P
 cat $L; n=$(grep -cE '^(all|edges) ok$' $L)
-[[ $n == 9 ]] && ! grep -q FAIL $L && print "PASS: 9 of 9" || { print "FAILED: $n of 9 passed"; exit 1 }
+[[ $n == 10 ]] && ! grep -q FAIL $L && print "PASS: 10 of 10" || { print "FAILED: $n of 10 passed"; exit 1 }

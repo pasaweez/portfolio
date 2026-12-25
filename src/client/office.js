@@ -1,4 +1,4 @@
-// The flight into the office, the address (#office/me), the dialogs, and the name under the mouse.
+// The flight into the office, the address (#office/me, #project/inlay), the dialogs, and the name under the mouse.
 function to(v, jump) {
   halt();
   cancelAnimationFrame(raf);
@@ -26,9 +26,11 @@ function to(v, jump) {
 }
 let last = null;
 async function route(first) {
-  const [p, id] = location.hash.slice(1).split("/"),
-    inn = p === "office",
-    dlg = id && $("d-" + id);
+  const hash = location.hash,
+    [p, id] = hash.slice(1).split("/"),
+    show = p === "project" && Object.hasOwn(CITY.projects, id),
+    inn = p === "office" || (show && document.body.classList.contains("in")), // a project opens where the visitor is
+    dlg = show ? $("d-project") : inn && id && $("d-" + id);
   document.querySelectorAll("dialog[open]").forEach((d) => {
     if (d !== dlg) {
       d.quiet = true;
@@ -43,12 +45,14 @@ async function route(first) {
         ? n.setAttribute("aria-current", "page")
         : n.removeAttribute("aria-current"),
     );
-  document.title = inn ? "My office | pasaweez" : "pasaweez";
+  document.title = show ? CITY.projects[id][0] + " | pasaweez" : inn ? "My office | pasaweez" : "pasaweez";
   tip.style.opacity = 0;
   if (t !== (inn ? 1 : 0)) await to(inn ? 1 : 0, first === true);
   if (inn && !first && !dlg && [document.body, tipH, $("tower").parentNode].includes(document.activeElement))
     document.querySelector("#off h2").focus({ preventScroll: true });
-  if (dlg && !dlg.open && location.hash === "#office/" + id) dlg.showModal();
+  if (location.hash !== hash) return;
+  if (show) project(id);
+  else if (dlg && !dlg.open) dlg.showModal();
 }
 document.querySelectorAll("dialog").forEach((d) => {
   d.addEventListener("close", () => {
@@ -56,7 +60,7 @@ document.querySelectorAll("dialog").forEach((d) => {
       d.quiet = false;
       return;
     }
-    location.replace("#office");
+    location.replace(document.body.classList.contains("in") ? "#office" : "#");
   });
   d.addEventListener("click", (e) => {
     if (e.target === d) d.close();

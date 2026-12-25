@@ -501,6 +501,135 @@ dialog button {
 dialog button:hover {
   background: #ece7da;
 }
+#d-project {
+  width: min(640px, calc(100vw - 32px));
+  height: calc(100dvh - 48px);
+  padding: 0;
+  overflow: hidden;
+}
+#d-project[open] {
+  display: flex;
+  flex-direction: column;
+}
+#d-project form {
+  right: 8px;
+  top: 6px;
+}
+#d-project h3 {
+  margin: 0;
+  font-size: 20px;
+  outline: 0;
+}
+.bar {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 14px 136px 12px 24px;
+  border-bottom: 1px solid var(--line);
+}
+.ver {
+  font-size: 14px;
+  color: var(--soft);
+}
+.icons {
+  position: absolute;
+  right: 50px;
+  top: 6px;
+  display: flex;
+}
+.icons a {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+  color: var(--soft);
+}
+.icons a[hidden] {
+  display: none;
+}
+.icons a:hover {
+  background: #ece7da;
+  color: var(--ink);
+}
+.md {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 16px 24px 28px;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.md .about {
+  margin: 0 0 18px;
+  color: var(--soft);
+}
+.text :is(p, ul, ol) {
+  margin: 0 0 12px;
+  color: var(--ink);
+}
+.text :is(ul, ol) {
+  padding-left: 22px;
+}
+.text li {
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+.text :is(img, video) {
+  max-width: 100%;
+  height: auto;
+  border-radius: 8px;
+}
+.text :is(h3, h4) {
+  margin: 16px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.text blockquote {
+  font-size: 15px;
+  border-left: 3px solid var(--line);
+  padding-left: 12px;
+}
+.text pre {
+  overflow: auto;
+  background: #28352f12;
+  padding: 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: normal;
+}
+.text code {
+  font-size: 0.9em;
+  font-family: ui-monospace, Menlo, monospace;
+}
+.text .wide {
+  overflow-x: auto;
+  margin: 0 0 12px;
+}
+.text table {
+  border-collapse: collapse;
+  font-size: 14px;
+  overflow-wrap: normal;
+}
+.text :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 12px 7px 0;
+  text-align: left;
+  vertical-align: top;
+  min-width: 90px;
+}
+.fold {
+  border-top: 1px solid var(--line);
+}
+.fold > summary {
+  padding: 13px 0;
+  font-weight: 600;
+  font-size: 16px;
+  cursor: pointer;
+}
 .go {
   list-style: none;
   margin: 14px 0 0;
@@ -629,6 +758,17 @@ cite {
     border-radius: 16px 16px 0 0;
     max-height: 76dvh;
   }
+  #d-project {
+    width: 100%;
+    height: 88dvh;
+    max-height: 88dvh;
+  }
+  .bar {
+    padding-left: 16px;
+  }
+  .md {
+    padding: 12px 16px 28px;
+  }
 }
 body.night {
   --mist: var(--night);
@@ -727,6 +867,10 @@ body.night #tip {
   background: #f6f1e3;
   color: #1f2624;
 }
+body.night .text pre {
+  background: #0003;
+}
+body.night .icons a:hover,
 body.night dialog button:hover,
 body.night .go a:hover {
   background: #435280;
