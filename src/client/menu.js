@@ -62,8 +62,7 @@ say();
     else if (p) wear(n, p, {});
   }
   document.body.classList.remove("wait");
-  const my = turn,
-    more = await dress(...n);
-  if (my === turn && TM === n[0] && FS === n[1]) wear(n, base, more);
+  const more = await dress(...n);
+  if (TM === n[0] && FS === n[1]) wear(n, base, more);
 })();
 setInterval(change, 60000);

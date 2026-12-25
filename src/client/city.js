@@ -131,7 +131,7 @@ function paint() {
     city.width = shelf.width = w;
     city.height = shelf.height = h;
   }
-  if (!base) {
+  if (!base || healing) {
     if (blur.naturalWidth) put(ink, blur, V.x, V.y, V.w, V.h);
     return;
   }
@@ -164,5 +164,33 @@ requestAnimationFrame(function tick(n) {
   drawn = n;
   paint();
 });
-for (const e of ["pageshow", "visibilitychange"]) addEventListener(e, paintSoon);
+// a phone can throw away every drawing to free memory, and it does not tell the page. The city has no holes,
+// so an empty dot in it means that the drawings are gone: load them again
+let healing = false;
+const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
+probe.canvas.width = probe.canvas.height = 1;
+async function heal() {
+  if (!base || healing || document.hidden) return;
+  probe.clearRect(0, 0, 1, 1);
+  probe.drawImage(base, base.width >> 1, base.height >> 1, 1, 1, 0, 0, 1, 1);
+  if (probe.getImageData(0, 0, 1, 1).data[3]) return;
+  healing = true;
+  const n = [TM, FS],
+    lost = base;
+  blur.src = CITY.blur[ART + SFX[TM]];
+  dropTiles(true);
+  for (const p of Object.values(art)) Object.assign(p, { size: 0, busy: false });
+  paintSoon();
+  const p = await piece("base", "", n);
+  healing = false;
+  if (p && base === lost) wear(n, p, art);
+  else free(p); // the visitor picked another look, or there is no network: the next check tries again
+  paintSoon();
+}
+setInterval(heal, 2000);
+for (const e of ["pageshow", "visibilitychange"])
+  addEventListener(e, () => {
+    paintSoon();
+    heal();
+  });
 calm.addEventListener("change", paintSoon);
