@@ -13,7 +13,7 @@ for (const [w, h] of [[1440, 900], [390, 844], [320, 568]]) {
   for (const id of IDS) {
     await open(id);
     const s = await page.evaluate(() => { const b = document.querySelector("#d-project"), m = b.querySelector(".md"), r = (e) => e.getBoundingClientRect(); b.querySelectorAll("details").forEach((d) => (d.open = true)); m.scrollTop = 300; const v = r(b.querySelector(".ver")), i = r(b.querySelector(".icons")); return { words: b.querySelector(".text").textContent.length, folds: b.querySelectorAll(".fold").length, sideways: m.scrollWidth > m.clientWidth, bar: Math.round(r(m).top - r(b).top), overlap: v.right > i.left, inside: r(b).left >= 0 && r(b).right <= innerWidth, app: !b.querySelector(".app").hidden, relative: [...b.querySelectorAll(".text a,.text img")].filter((e) => !/^(https?:|#|mailto:)/.test(e.getAttribute("href") || e.getAttribute("src"))).length }; });
-    ok(`${w} ${id}`, s.words > 400 && s.folds > 2 && !s.sideways && s.bar < 60 && !s.overlap && s.inside && !s.relative && s.app === ["inlay", "secretfill"].includes(id), s);
+    ok(`${w} ${id}`, s.words > 400 && s.folds > 2 && !s.sideways && s.bar < 60 && !s.overlap && s.inside && !s.relative && s.app === ["inlay", "secretfill", "zen-garden-banner"].includes(id), s);
     if (w === 390 && id === "inlay") await page.screenshot({ path: "SHOTS/project.png" });
     await page.keyboard.press("Escape"); await shut("");
   }
