@@ -34,6 +34,10 @@ const frontOfWalk = (layer) => PIECES.filter((p) => p.layer === layer).map((p) =
 const FRONT_W = [0, 1, 2].map(frontOfWalk); if (through.length) console.log("walks go through:", [...new Set(through)].join("; "));
 // the strips where vehicles and people pass, to know which parts of a festival stand over them
 const STRIPS = `<clipPath id="strips">${LANES.map((l) => `<path d="${K.pathOf(hullOf([l.x0 - 1, l.x1 + 14].flatMap((x) => [l.y - 0.5, l.y + l.w + 0.5].flatMap((y) => [l.z0, l.z1].map((z) => pt(x, y, z))))), true)}"/>`).join("")}${PIECES.map((p) => `<path d="${K.pathOf(walkBox(p), true)}"/>`).join("")}</clipPath>`;
+// what stands in front of the park. The page cuts it out of the trees
+const FRONT_P = (() => { const c = [LP[0] - 6, LP[1] + 6].flatMap((x) => [-90, LP[3] + 8].flatMap((y) => [0, 14].map((z) => pt(x, y, z)))), B = (q) => [Math.min(...q.map((v) => v[0])), Math.max(...q.map((v) => v[0])), Math.min(...q.map((v) => v[1])), Math.max(...q.map((v) => v[1]))], H = B(c); let s = "";
+  for (const i of ORDER) { const [x0, x1, y0, y1, z0, z1] = i.b; if (i.cat.startsWith("lane-") || (y0 < LP[3] - 0.5 && x0 < LP[1])) continue; const m = i.cat === "tree" ? 4 : 0.6, b = B([x0 - m, x1 + m].flatMap((x) => [y0 - m, y1 + m].flatMap((y) => [z0, z1 + 1].map((z) => pt(x, y, z))))); if (b[1] < H[0] || b[0] > H[1] || b[3] < H[2] || b[2] > H[3]) continue; s += i.svg; }
+  return `<clipPath id="frp"><path d="${K.pathOf(hullOf(c), true)}"/></clipPath><g clip-path="url(#frp)">${s}</g>`; })(), UP = pt(0, 0, 0)[1] - pt(0, 0, 1)[1];
 // all of this is made here, because the room changes the camera later
 const FRONT_A = frontOf(LANES.find((l) => l.n === "main1")), FRONT_B = LANES.filter((l) => l.n !== "main1").map(frontOf).join("");
 for (const l of LANES) { const o = pt(0, 0), q = [pt(l.x0, l.y), pt(l.x1, l.y)]; if (l.way < 0) q.reverse(); l.from = q[0].map((v, i) => v - o[i]); l.go = q[1].map((v, i) => Math.round(v - q[0][i])); }

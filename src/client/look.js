@@ -101,7 +101,7 @@ let torn = false; // a picture did not come. The next check asks again
 async function dress(tm, fs, l) {
   const A = fs === "xmas" ? "-xmas" : "",
     end = (k) => (k === "night" ? "-night" : ""),
-    want = Object.fromEntries(["a", "b", "w0", "w1", "w2"].map((k) => ["mask-" + k, "mask-" + k + A + ".webp"])),
+    want = Object.fromEntries(["a", "b", "p", "w0", "w1", "w2"].map((k) => ["mask-" + k, "mask-" + k + A + ".webp"])),
     old = Object.fromEntries(Object.values(art).map((p) => [p.u, p]));
   if (fs || tm === "night") want["mask-fest"] = "mask-fest-" + (fs || "plain") + end(tm) + ".webp";
   for (const k of ["roof", "station", "train", ...Object.keys(CITY.vehicles).map((v) => "v-" + v)]) {

@@ -109,6 +109,7 @@ function sprite(p, w, h) {
 const hides = () => [
   "mask-a",
   "mask-b",
+  "mask-p",
   "mask-w0",
   "mask-w1",
   "mask-w2",
@@ -253,6 +254,7 @@ function people(layer) {
 }
 function traffic() {
   // from the back to the front: what stands in front of a road or a walk also hides everything behind it
+  forest();
   people(0);
   for (const near of [false, true]) {
     for (const l of CITY.lanes) if (l.near === near) for (const v of ride(l)) thing(ink2, ...v);
@@ -311,7 +313,7 @@ const paintSoon = () => {
 // every frame while the visitor moves the city, and 30 times a second for the traffic
 requestAnimationFrame(function tick(n) {
   requestAnimationFrame(tick);
-  if (!fresh && (calm.matches || n - drawn < 30)) return;
+  if (!fresh && (calm.matches || n - drawn < (growing() ? 0 : 30))) return;
   const moved = fresh;
   fresh = false; // a drawing that is not ready asks for one more frame
   if (moved) place();

@@ -86,6 +86,10 @@ const XRT = [[14, 62], [73, 111], [122, 170], [181, 229]], XL = [[-60, 2], [-109
 const quiet = (x, y) => LAY === "C" && Math.hypot(x - y, (x + y + 10) / 1.25) > 128;
 const LISTS = () => [items, SH, RAINS, VERGE, LAWN, PADS], REDO = [];
 function cell(x0, x1, y0, y1, i, j) {
+  if (!inLong((x0 + x1) / 2, (y0 + y1) / 2)) return cell0(x0, x1, y0, y1, i, j);
+  const all = [...LISTS(), FLAT, LOW], n = all.map((l) => l.length); cell0(x0, x1, y0, y1, i, j); all.forEach((l, q) => (l.length = n[q])); // the park takes this place. The random numbers stay the same
+}
+function cell0(x0, x1, y0, y1, i, j) {
   const cx = (x0 + x1) / 2, cy = (y0 + y1) / 2, near = (x0 === -60 || x0 === 14) && (y1 === 2 || y1 === 43); if (near) return own2(x0, x1, y0, y1);
   if (y0 === 54) return; // the river
   if (quiet(cx, cy)) return (i + j) % 4 === 1 ? park(x0, x1, y0, y1) : own2(x0, x1, y0, y1);
@@ -99,6 +103,7 @@ function cell(x0, x1, y0, y1, i, j) {
 }
 // a block on the old edge was cut. It is drawn once so the random numbers stay the same, thrown away, and drawn whole in the ring part
 [...XL, ...XRT].forEach(([x0, x1], i) => [...YB, ...YF].forEach(([y0, y1], j) => { const n = LISTS().map((l) => l.length); cell(x0, x1, y0, y1, i, j); if (![[x0, y0], [x1, y0], [x0, y1], [x1, y1]].every(([x, y]) => seen0(x, y))) { LISTS().forEach((l, q) => (l.length = n[q])); REDO.push([x0, x1, y0, y1, i, j]); } }));
+own(78, longPark);
 // blocks of the projects: a clear plate, and one row of good shophouses as the quiet neighbour
 terr("y", -21, -58, 7, 2, { d: 9, lod: 2, sty: 1 });
 terr("y", 0, 45.2, 4, 1, { lod: 2, sty: 0 }); terr("y", -18.6, 27, 8, 1, { d: 9.6, lod: 2, sty: 2 });

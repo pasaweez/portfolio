@@ -1,0 +1,19 @@
+# Each night in Bangkok: how many contributions each day had. The park of the city grows from it.
+name: activity
+on:
+  schedule:
+    - cron: "23 17 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  activity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash activity.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          LOGIN: ${{ github.repository_owner }}
