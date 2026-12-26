@@ -7,6 +7,7 @@ My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.he
 - **The light is the real light in Bangkok.** The page works out where the sun is, so the shadows turn, the walls to the east are bright in the morning, and the street lights come on at sunset. Drag the time to see another hour.
 - **The city dresses up.** Six festivals: New Year, Chinese New Year, Songkran, Halloween, Loy Krathong and Christmas.
 - **It moves.** Cars, boats and trains pass behind trees and buildings.
+- **The park is my GitHub year.** Each tree is one day with a contribution. A day with more of them has a bigger tree, and a day with 20 or more has a wide rain tree. A tree goes away after a year.
 - **Projects keep themselves up to date.** The README and the latest version come from GitHub when you open a project.
 - **No 3D engine and no framework.** Code draws every wall, tree and train as SVG. The page is one HTML file.
 
@@ -24,7 +25,7 @@ FAST=1 zsh build.sh   # only the plain city by day and night, about 1 minute
 
 Then open `dist/index.html`. After a `FAST` build, open `dist/index.html?theme=plain&time=day`, because the other pictures do not exist. Add `?theme=` (`ny`, `cny`, `sk`, `hw`, `loy`, `xmas`, `plain`) and `?time=` (`17:30`, or `am`, `day`, `pm`, `night`) to pick a look.
 
-The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 24. To build more often, set `GH_TOKEN`.
+The build asks GitHub for the README of each project, so it needs the internet. GitHub allows 60 requests an hour, and one build uses 25. To build more often, set `GH_TOKEN`.
 
 I build on macOS. I did not test other systems.
 
@@ -37,12 +38,14 @@ I build on macOS. I did not test other systems.
 5. `src/client/city.js` draws the city, the cars, the trains and the people on one canvas the size of the screen. An iPhone closes a page that uses too much memory, so no layer is ever as big as the zoomed city.
 6. `src/client/light.js` works out the place of the sun from the time and the place of Bangkok. The build also draws the city as a map of ground and walls. With it, the page draws the shadows on the ground only, and lights the walls that face the sun. At dusk the night city fades in over the day city.
 7. A project panel asks GitHub for the README, the latest release and the app link, and keeps the answers for an hour. When GitHub does not answer, it uses `gh.json`, a copy from the day of the build.
+8. `src/client/park.js` plants the trees. `activity.sh` asks GitHub for the contributions of each day and writes them to `activity.json` on the branch `activity`. A GitHub Action runs it each night, so the park changes without a new build. GitHub stops such an action after 60 days without activity in a repo; start it again in the Actions tab.
 
 | File | What it draws |
 |---|---|
 | `src/hero.js` | The office tower and the project buildings |
 | `src/homes.js` | The plain houses, gardens, market halls and schools around the projects |
 | `src/town.js`, `src/ring.js` | Streets, houses, parks, and the outer city |
+| `src/park.js` | The long park: ground, path, ponds, and the street behind it |
 | `src/lanes.js` | Cars and boats, and what stands in front of them |
 | `src/walks.js` | Where people walk. The browser draws them |
 | `src/ground.js` | Roads, river, and the list of what throws a shadow |
@@ -50,7 +53,7 @@ I build on macOS. I did not test other systems.
 | `src/lights.js` | What shines at night: windows, shop signs, street lamps |
 | `src/room.js`, `src/base.js` | The office, and the tower under it |
 | `src/page.js` | The page: text, project list, and festival dates |
-| `src/client/` | What runs in the browser: `light.js` (the sun), `look.js` (which light and festival), `camera.js`, `city.js` (draws the city), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
+| `src/client/` | What runs in the browser: `light.js` (the sun), `look.js` (which light and festival), `camera.js`, `city.js` (draws the city), `park.js` (trees and lamps), `project.js` (the project panel), `office.js`, `menu.js`, and `page.css` |
 
 ## Add something
 
