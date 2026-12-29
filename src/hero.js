@@ -163,3 +163,67 @@ own(79, () => place(1, 0, 0, "papermile", () => {
   if (XM) s += edges(x0, x1, y0, y1, 4.5, z1, 9) + swag("x", x1 + 0.2, y0, y1, Z, 3, 0.8, 5) + swag("y", y1 + 0.35, x0, x1, 4.2, 4, 0.5, 4) + xbow(pt(cx, F + 0.1, 17.6), 3) + [x0 + 0.2, x1 - 0.2].map((x) => cane(pt(x, y1 + 0.1, 0), pt(x, y1 + 0.1, 3.9))).join("") + fir(cx, my, Z, 1.3, 3.2);
   add("m", x0 - 0.2, x1 + 0.2, y0 - 0.2, y1 + 0.35, 0, 19, s);
 }));
+// ---------- OnBit: the desk device stands on a glass ground floor. The robot and its hats are the ones of the firmware (scene.h in the OnBit repo) ----------
+const OB = { x0: -59.7, x1: -51.3, y0: -4.6, y1: 0.2, z0: 3.2, z1: 11.6 }; // the case. It is square, as the real one
+// each colour of the screen: by day, and at night
+const OBC = { sky: ["#cfe9f3", "#1f2a66"], P: ["#d6edb9", "#c4dda6"], land: ["#5fa777", "#1f4d47"], soil: ["#4a8c61", "#173a39"], hill: ["#a9d3bf", "#3a4688"], c: ["#7ee8ff", "#7ee8ff"], d: ["#2f7f97", "#4c9db5"], a: ["#ffb347", "#ffb347"], k: ["#0b1220", "#05070f"], r: ["#e5484d", "#ff6166"], p: ["#f26b8f", "#ff8fab"], w: ["#ffffff", "#f2f0e6"], q: ["#98a3ad", "#8a93a8"], g: ["#1f9d61", "#4cc98a"], b: ["#2f7fd0", "#6db6ff"], sun: ["#ffb347", "#f2f0e6"] };
+const OBOT = ["................", "................", ".......aa.......", ".......dd.......", "..PPPPPPPPPPPPd.", "..PkkkkkkkkkkPd.", "..PkkckkkkckkP..", "..PkkckkkkckkP..", ".dPkkkkkkkkkkP..", ".dPkkkaaaakkkP..", "..PkkkkkkkkkkP..", "..PPPPPPPPPPPP..", "....dd....dd....", "....dd....dd...."];
+// a letter is a third of a square. The number: how many rows hang over the head
+const OBHAT = {
+  xmas: [2, "rrrrrr", "rrrrrrrrrr", "rrrrrrrrrrrrrr", "......rrrrrrrrrrrrrrrrrr....", "......rrrrrrrrrrrrrrrrrrwwww", "......rrrrrrrrrrrrrrrr..wwww", "rrrrrrrrrrrrrrrrrr", "wwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwww", "wwwwwwwwwwwwwwwwwwwwwwww"],
+  ny: [1, "aaaa", "aaaa", "aa", "pppp", "pppp", "aaaaaa", "bbbbbbbb", "bbbbbbbb", "aaaaaaaaaa", "pppppppppppp", "pppppppppppp"],
+  cny: [1, "aa", "aaaa", "rrrrrrrrrr", "rrrrrraarrrrrr", "rrrrrraaaarrrrrr", "rrrrrrrraarrrrrrrr", "rrrrrrrrrrrrrrrrrr", "aaaaaaaaaaaaaaaaaaaa", "aaaaaaaaaaaaaaaaaaaa"],
+  sk: [2, ".ww.....pp.....ww.....pp.....ww.", "wwww...pppp...wwww...pppp...wwww", "waaw...paap...waaw...paap...waaw", "waawgggpaapgggwaawgggpaapgggwaaw", "wwwwgggppppgggwwwwgggppppgggwwww", ".ww.....pp.....ww.....pp.....ww."],
+  hw: [1, "gg", "gggg", "aaaaaaaaaa", "aaaaaaaaaaaaaa", "aaakkaaaaaakkaaa", "aaakkkaaaakkkaaa", "aaaaaaaaaaaaaaaaaa", "aaakakkkkkkkkakaaa", "aaaakkkakkkkaaaa", "aaaaaaaaaaaaaa"],
+  loy: [1, "aa", "aa", "ww", "ww", "pp......ww......pp", "pppp..pp..pp..pppp", "ppppppppppppppppppppp.", "pwppppwppppwppppwppp", "gggggggggggggggggggggg", "gggggggggggggggggggg"],
+};
+// the picture on the screen: 160 x 120 dots. now: 0 day, 1 night, undefined: the day, and lights.js reads the night
+function onbitScreen(hat, now) {
+  const X = OB.x0 + 0.8, Z = OB.z1 - 0.75, U = 6.8 / 160, F = OB.y1 + 0.02; let s = "";
+  const q = (a, b, w, h, c) => { const v = L(F, X + a * U, X + (a + w) * U + 0.02, Z - (b + h) * U - 0.03, Z - b * U, OBC[c][now ?? 0]); s += now === undefined ? on(OBC[c][1], v) : v; };
+  const disc = (x, y, r, c) => { for (let j = -r; j < r; j += 2) { const w = Math.round(Math.sqrt(r * r - (j + 1) ** 2) / 2) * 2; q(x - w, y + j, 2 * w, 2, c); } };
+  q(0, 0, 160, 120, "sky"); disc(24, 34, 10, "sun");
+  for (const [x, y] of [[2, 40], [122, 24]]) { q(x + 6, y, 18, 4, "w"); q(x, y + 4, 32, 4, "w"); }
+  for (let x = 0; x < 160; x += 4) { const h = 2 * Math.round(5 + 4 * Math.sin(x / 19 + 0.6)); q(x, 92 - h, 4, h, "hill"); } q(0, 90, 160, 30, "land"); q(0, 113, 160, 4, "soil");
+  [6, 15, 143, 153].forEach((x, i) => { q(x, 82 - (i % 2) * 5, 2, 14 + (i % 2) * 5, "g"); q(x - 2, 78 - (i % 2) * 5, 6, 4, i % 2 ? "p" : "r"); });
+  for (const [x, c] of [[5, "r"], [18, "q"]]) { q(x, 5, 10, 8, c); q(x + 2, 13, 3, 3, c); q(x + 4, 7, 2, 4, "w"); } // threads that wait
+  for (const [x, w, c] of [[0, 52, "P"], [52, 40, "k"], [92, 34, "P"], [126, 8, "r"], [134, 26, "k"]]) q(x, 117, w, 3, c);
+  for (const x of [20, 129]) { q(x - 1, 99, 14, 10, "k"); q(x, 100, 12, 8, "P"); q(x + 2, 102, 8, 4, "k"); q(x + 3, 103, 2, 2, "c"); q(x + 7, 103, 2, 2, "c"); q(x + 5, 97, 2, 2, "a"); q(x + 2, 109, 2, 2, "d"); q(x + 8, 109, 2, 2, "d"); } // helpers
+  // the robot: a dark edge under all squares first, then the squares
+  const C = 7, D = C / 3, B = 108, at = (x) => 80 + (x - 8 + (x <= 2 ? -2 / 3 : x >= 14 ? 2 / 3 : 0)) * C, up = (y) => B - (14 - y) * C, runs = []; q(38, B - 1, 84, 4, "soil");
+  OBOT.forEach((r, y) => { if (hat && y < 4) return; for (let x = 0; x < 16; ) { let e = x + 1; while (e < 16 && r[e] === r[x]) e++; if (r[x] !== ".") runs.push([at(x), up(y), at(e) - at(x), C, r[x]]); x = e; } });
+  for (const [x, y, w, h] of runs) q(x - D, y - D, w + 2 * D, h + 2 * D, "k"); for (const r of runs) q(...r);
+  q(at(2), up(4), at(14) - at(2), D, "w"); q(at(2), up(4), D, 8 * C, "w"); q(at(2), up(12) - D, at(14) - at(2), D, "q"); q(at(14) - D, up(4), D, 8 * C, "q"); for (const x of [5, 10]) q(at(x), up(6), D, D, "w");
+  if (hat) { const [over, ...rows] = OBHAT[hat], n = rows.length; for (const edge of [1, 0]) rows.forEach((r, i) => { const y = up(4) + (i - n + over) * D; for (let k = 0; k < r.length; ) { let e = k + 1; while (e < r.length && r[e] === r[k]) e++; if (r[k] !== ".") { const x = 80 + (k - r.length / 2) * D, w = (e - k) * D; edge ? q(x - D, y - D, w + 2 * D, 3 * D, "k") : q(x, y, w, D, r[k]); } k = e; } }); }
+  return s;
+}
+own(80, () => place(1, 0, 0, "onbit", () => {
+  const { x0, x1, y0, y1, z0, z1 } = OB, cx = (x0 + x1) / 2, CASE = "#dfe3e2", BACK = "#a9b1b6", ym = -1.9;
+  // a part of the case: a square with round corners, seen from the front, with its top and its right side
+  const part = (a, b, i, c) => { const r = 0.75, o = []; for (const [x, z, t] of [[x1 - i - r, z0 + i + r, -90], [x1 - i - r, z1 - i - r, 0], [x0 + i + r, z1 - i - r, 90], [x0 + i + r, z0 + i + r, 180]]) for (let k = 0; k <= 5; k++) { const g = ((t + k * 18) * Math.PI) / 180; o.push([x + r * Math.cos(g), z + r * Math.sin(g)]); }
+    const f = o.map(([x, z]) => pt(x, b, z)), e = dk(c, 0.5); let s = poly(hullOf([...f, ...o.map(([x, z]) => pt(x, a, z))]), dk(c, 0.3), e, 1.2);
+    o.forEach(([x, z], k) => { const [u, v] = o[(k + 1) % o.length], m = Math.hypot(u - x, v - z), nx = (v - z) / m, nz = (x - u) / m; if (nx + nz * 0.88 < 0.02) return; const h = nz > 0 ? mix(dk(c, 0.26), lt(c, 0.4), nz) : dk(c, 0.26 - nz * 0.2); s += poly([pt(x, a, z), pt(u, a, v), pt(u, b, v), pt(x, b, z)], h, h, 0.5); });
+    return s + poly(f, c, e, 0.8); };
+  // ground floor: glass behind four columns, a door, plants
+  const gx = x0 + 0.7, hx = x1 - 0.7, gy = y1 - 0.8, w = (hx - gx) / 5;
+  let s = box("wht", x0, x1, y0, y1 + 0.2, 0, 0.2, { tone: "hi" }) + box(mm("#7f8b92"), gx, hx, y0 + 0.5, gy, 0.2, z0 + 0.3) + on("#ffe2a2", L(gy, gx + 0.15, hx - 0.15, 0.4, 2.8, "#f6dfa6", "#eef3f5", 1.4)) + on("#e8c98c", R(hx, y0 + 1, gy - 0.2, 0.4, 2.8, "#dcc08a", "#cfd8dc", 1.2));
+  for (let i = 1; i < 5; i++) s += line([pt(gx + i * w, gy, 0.4), pt(gx + i * w, gy, 2.8)], "#eef3f5", 1.4);
+  s += on("#fff0c6", L(gy, cx - w / 2, cx + w / 2, 0.2, 2.5, "#fdf1cd", "#4a5a66", 1.6)) + line([pt(cx, gy, 0.2), pt(cx, gy, 2.5)], "#4a5a66", 1.2) + T(0.21, cx - w * 0.6, cx + w * 0.6, gy + 0.1, y1 + 0.1, "#5d6b70");
+  for (const x of [x0 + 0.5, x1 - 0.5]) s += cyl("wht", x, y1 - 0.35, 0.2, 0.2, z0 + 0.4, "hi");
+  for (const x of [x0 + 0.95, x1 - 2.35]) s += box("steel", x, x + 1.4, y1 - 0.5, y1 - 0.05, 0.2, 0.55, { tone: "hi" }) + greens(x + 0.25, x + 1.15, y1 - 0.28, y1 - 0.28, 0.5, 3, 0.3);
+  // the case: the battery part behind, the screen part in front, a seam between them
+  s += part(y0, ym - 0.12, 0.05, BACK) + part(ym - 0.12, ym, 0.16, "#59646b") + part(ym, y1, 0, CASE);
+  // each floor has a window on the side
+  for (let j = 0; j < 3; j++) { const z = z0 + 1 + j * 2.45; s += on(glim(j * 31 + 5, 71, 70, 0.2), R(x1, -1.5, -0.25, z, z + 1.5, "#7f9dab", "#eef1f0", 1.2)) + line([pt(x1, -0.88, z), pt(x1, -0.88, z + 1.5)], "#eef1f0", 1); }
+  // the screen, with a dark frame, and three buttons that are bay windows
+  s += L(y1 + 0.01, x0 + 0.45, x1 - 0.45, z0 + 1.95, z1 - 0.4, "#1b2229", "#0f151b", 1) + line([pt(x0 + 0.5, y1 + 0.01, z1 - 0.45), pt(x1 - 0.5, y1 + 0.01, z1 - 0.45)], "#56646e", 1) + onbitScreen(XM ? "xmas" : "");
+  for (const u of [-2.3, 0, 2.3]) { const a = cx + u - 0.8, b = cx + u + 0.8, f = y1 + 0.45; s += box(mm("#55616a"), a, b, y1, f, z0 + 0.55, z0 + 1.6, { tone: "hi" }) + on("#ffd88c", L(f, a + 0.18, b - 0.18, z0 + 0.75, z0 + 1.36, "#a9c3cc", "#dfe6e8", 1)) + line([pt(cx + u, f, z0 + 0.75), pt(cx + u, f, z0 + 1.36)], "#dfe6e8", 1); }
+  // roof: a deck, stairs, two air conditioners, a tank, plants, a rail, and the lamp of the robot
+  const r = z1, a = x0 + 0.85, b = x1 - 0.85, px = x0 + 2, py = -3.2;
+  s += T(r, a, b, y0 + 0.2, ym - 0.3, "#9dbb7a", "#7f9f64", 0.6) + T(r, a, b, ym + 0.15, y1 - 0.2, "#c79a6b", "#a97f55", 0.6); for (let y = ym + 0.5; y < y1 - 0.25; y += 0.35) s += line([pt(a, y, r), pt(b, y, r)], "#a97f55", 0.6);
+  s += greens(a + 0.3, b - 0.3, y0 + 0.6, y0 + 0.6, r, 7, 0.45) + line([pt(px, py, r), pt(px, py, r + 2.4)], "#2f7f97", 4) + on("#ffcf70", poly([...Array(16)].map((_, i) => { const [m, n] = pt(px, py, r + 2.6); return [m + 6 * Math.cos(i * 0.3927), n + 6 * Math.sin(i * 0.3927)]; }), "#ffb347", "#a8691c", 0.8)) + cyl("wht", px, py, 0.28, r, r + 0.25, "hi");
+  s += box("wht", cx - 0.9, cx + 0.8, -4, -2.4, r, r + 1.5, { tone: "hi" }) + L(-2.4, cx - 0.5, cx + 0.2, r, r + 1.15, "#7f8b92", "#59646b", 0.8) + cyl("steel", cx + 1.7, -2.9, 0.5, r, r + 1.1, "hi") + frameAc(x0 + 1, -1.3, r) + frameAc(x0 + 2.3, -1.3, r) + box("deck", cx + 0.2, cx + 1.7, -1.3, -0.9, r, r + 0.35);
+  const rail = [[a, y1 - 0.2], [b, y1 - 0.2], [b, ym + 0.2]]; s += line([...rail.map(([x, y]) => pt(x, y, r + 0.7)), pt(b, ym + 0.2, r)], "#f4f7f7", 1.6); for (let i = 0; i <= 6; i++) s += line([pt(a + ((b - a) * i) / 6, y1 - 0.2, r), pt(a + ((b - a) * i) / 6, y1 - 0.2, r + 0.7)], "#f4f7f7", 1);
+  if (XM) s += str([pt(x0, y1, z0 + 0.7), pt(x0, y1, z1 - 0.7), pt(x0 + 0.7, y1, z1), pt(x1 - 0.7, y1, z1), pt(x1, y1, z1 - 0.7), pt(x1, y1, z0 + 0.7)], 9) + swag("y", y1 + 0.45, x0 + 0.5, x1 - 0.5, z0 + 0.45, 3, 0.35, 4) + [x0 + 0.5, x1 - 0.5].map((x) => cane(pt(x, y1 - 0.1, 0.2), pt(x, y1 - 0.1, z0))).join("") + xbow(pt(cx, y1 + 0.1, z1 + 0.05), 0.95) + fir(cx + 2.6, -1, r, 0.7, 2.2);
+  add("o", x0, x1, y0, y1 + 0.5, 0, z1, s);
+}));

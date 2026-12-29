@@ -50,6 +50,8 @@ function fest_sk() {
   s += flags("y", -0.48, -50, -33.8, 17.4, 4) + flags("x", -33.76, -3.4, -0.48, 17.4, 1, 5) + skMalai([pt(-48.2, 1.4, 20.5)[0], pt(-48.2, 1.4, 20.5)[1] - 4], 1.9);
   // papermile: a jasmine rope round the roof, a garland on the corner
   s += skRope([...scallop("y", -0.65, -31.4, -21.6, 18, 3, 0.35), ...scallop("x", -21.6, -6.8, -0.65, 18, 2, 0.8).reverse()], 7, 40) + skMalai(pt(-21.6, -0.6, 17.9), 1.1);
+  // onbit: a jasmine rope on the roof line, a garland on each column. The robot wears flowers
+  s += onbitScreen("sk", DARK ? 1 : 0) + skRope([[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]].map((p) => pt(...p)), 6, 36) + [-59.2, -51.8].map((x) => skMalai(pt(x, 0, 3.1), 0.6)).join("");
   // zen garden: a jasmine rope on the wall, a garland on the tall stone
   s += skRope([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]].map((p) => pt(...p)), 6, 40) + skMalai(pt(-15.7, 20.4, 2.2), 0.75);
   // secretfill: a jasmine rope round the roof, a garland on the shackle

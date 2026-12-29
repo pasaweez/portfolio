@@ -55,6 +55,8 @@ function fest_cny() {
   s += cnyBig([-16.4, -2.4, 0], 0.9) + cnyTree([-3, -9, 0], 1) + cnyTree([-3, -13, 0], 1);
   // papermile: gold roof, lanterns on the side and over the door
   s += cnyTrim([[-31.4, -0.6, 18.1], [-21.6, -0.6, 18.1], [-21.6, -6.8, 18.1]], 4.4, A) + cnyRow(cnyscal("x", -21.6, -6.5, -1, 17.7, 1, 0.6), 1.85, 9.5, A) + cnyRow([[-31, -0.5, 4.1], [-22, -0.5, 4.1]], 1.7, 7, A);
+  // onbit: gold on the roof line, lanterns over the door. The robot wears its lunar hat
+  s += onbitScreen("cny", DARK ? 1 : 0) + cnyTrim([[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]], 4.4, A) + cnyRow([[-59.2, 0.3, 3.3], [-51.8, 0.3, 3.3]], 1.5, 7.5, A);
   // zen garden: gold on the wall, lanterns on it, an orange tree on the deck
   s += cnyTrim([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]], 3.4, A) + cnyRow([[-18.2, 18.2, 2.3], [-8.8, 18.2, 2.3]], 1.9, 7, A) + cnyTree([-4.8, 25.3, 0.8], 0.75);
   // secretfill: gold roof, lanterns under it
