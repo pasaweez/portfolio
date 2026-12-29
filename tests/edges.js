@@ -8,7 +8,8 @@ for (const [w, h] of [[390, 700], [390, 844], [320, 568], [430, 932]]) for (cons
   await page.cdp("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 2, mobile: true });
   await page.goto(D + "index.html?theme=" + th + "&mode=MODE"); await page.waitForTimeout(300);
   const start = await look();
-  await touch("touchStart", [[w / 2, h * .45]]); for (let i = 1; i < 11; i++) await touch("touchMove", [[w / 2, h * .45 + i * 25]]); await touch("touchEnd", []);
+  // the finger starts on the city: a drag that starts on a link of the heading does not move it
+  await touch("touchStart", [[w / 2, h * .6]]); for (let i = 1; i < 11; i++) await touch("touchMove", [[w / 2, h * .6 + i * 25]]); await touch("touchEnd", []);
   await page.waitForTimeout(600); const after = await look(), n = `${w}x${h} ${th}`;
   if (th === "xmas" && w === 390 && h === 700) await page.screenshot({ path: "SHOTS/" + `edge-MODE-${w}x${h}.png` });
   await page.evaluate(() => document.getElementById("reset").click()); await page.waitForTimeout(400); const back = await look();
