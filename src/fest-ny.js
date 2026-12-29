@@ -44,6 +44,8 @@ function fest_ny() {
   s += FG(nyscal("y", b + 0.1, a + 0.4, b - 0.4, 44.6, 3, 1.1), { h: 17, w: 13, gap: 19 }) + nyBal([-16.6, -2.6, 0.5], 0.95) + nyBal([-3, -9, 0], 0.95);
   // papermile: lights round the roof and the sheet, flags on the side, balloons on the roof
   s += LT([[-31.4, -0.6, 18.1], [-21.6, -0.6, 18.1], [-21.6, -6.8, 18.1]]) + LT([[-31.1, -0.7, 4.9], [-31.1, -0.7, 17.6]]) + LT([[-21.7, -0.8, 0.6], [-21.7, -0.8, 17.6]]) + LT([[-31.4, -0.6, 4.3], [-21.6, -0.6, 4.3]]) + FG(nyscal("x", -21.6, -6.8, -1, 17.6, 2, 0.7)) + nyBal([-23, -2.4, 18.1], 0.8);
+  // onbit: lights round the case and over the door, flags under the buttons, balloons on the roof. The robot wears its party hat
+  s += onbitScreen("ny", DARK ? 1 : 0) + LT([[-59.7, 0.25, 4], ...[[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]], [-51.3, 0.25, 4]]) + FG(nyscal("y", 0.3, -59.2, -51.8, 3.6, 3, 0.4), { h: 10, w: 9 }) + nyBal([-54.2, -1, 11.7], 0.62);
   // zen garden: lights and flags on the wall, lights on the deck
   s += LT([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]]) + FG(nyscal("y", 18.2, -18.2, -8.8, 2.2, 3, 0.35), { h: 9, w: 8 }) + LT([[-18.8, 26.2, 0.4], [-3.8, 26.2, 0.4]], { w: 3.4 });
   // secretfill: lights round the roof and the board, flags on the side, balloons on the roof

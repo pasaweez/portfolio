@@ -40,6 +40,8 @@ function fest_hw() {
   s += two(-19.35, -4.65, -19.35, -4.65, 43.8, 4, 4, 1) + hwWeb(-4.65, -4.65, 36.6, 5.6, 2.6, 0, 360, 14, 5) + hwSpider(pt(-4.6, -7.6, 32.4), 64, 2.1) + hwPump(pt(-15.6, -3.4, 0.5), 15) + hwPump(pt(-16.9, -2.6, 0), 10, 2);
   // papermile: lights round the roof, a ghost on the track, two bats
   s += hwLights(hwPath([[-31.4, -0.6, 18.1], [-21.6, -0.6, 18.1], [-21.6, -6.8, 18.1]].map((p) => pt(...p)))) + hwGhost(pt(-25.6, -4.4, 18.1), 56) + hwBat(pt(-21.6, -4.6, 14), 1.2, -10) + hwBat(pt(-21.6, -2.6, 10.6), 0.9, 12);
+  // onbit: lights on the roof line, a ghost on the roof, a pumpkin at the door. The robot wears a pumpkin
+  s += onbitScreen("hw", DARK ? 1 : 0) + hwLights(hwPath([[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]].map((p) => pt(...p))), 0, 7, 24) + hwGhost(pt(-53.6, -1, 11.7), 34) + hwPump(pt(-56.6, -0.1, 0.2), 8) + hwPump(pt(-54.1, -0.1, 0.2), 6, 2);
   // zen garden: lights on the wall, a ghost between the stones, pumpkins on the deck
   s += hwLights(hwPath([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]].map((p) => pt(...p))), 0, 7, 24) + hwGhost(pt(-10.4, 21.6, 0.5), 44) + hwPump(pt(-4.8, 25.4, 0.8), 13) + hwPump(pt(-6.2, 25.4, 0.8), 9);
   // secretfill: lights round the roof, a spider on the shackle, a pumpkin on the roof, two bats

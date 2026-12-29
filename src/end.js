@@ -1,5 +1,5 @@
-// a name stands over the middle of its building. The rock garden is low, so its name stands over the back wall
-const PINS = BLD.map(([id, , [x0, x1, y0, y1, , z]]) => [id, ...(id === "zen-garden-banner" ? pt(x0 - 0.5, y0, z + 0.6) : pt((x0 + x1) / 2, (y0 + y1) / 2, z + (id === "pukpui" ? 0.4 : 1))).map((v) => +v.toFixed(1))]);
+// a name stands over the middle of its building. The rock garden is low, so its name stands over the back wall. The name of OnBit is a little to the left, away from Boilerplate and Papermile
+const PINS = BLD.map(([id, , [x0, x1, y0, y1, , z]]) => [id, ...(id === "zen-garden-banner" ? pt(x0 - 0.5, y0, z + 0.6) : id === "onbit" ? pt((x0 + x1) / 2 - 1.8, (y0 + y1) / 2 + 1.8, z) : pt((x0 + x1) / 2, (y0 + y1) / 2, z + (id === "pukpui" ? 0.4 : 1))).map((v) => +v.toFixed(1))]);
 const ORDER = settle(), above = ORDER.map((i) => i.svg).join(""), CITY = G + above;
 // a map of the same picture: green is ground, red is a wall to the right (east), blue is a wall to the left (south), and black is the rest.
 // pictures.py makes two masks from it, so the page can move the shadows and light the walls from the other side
