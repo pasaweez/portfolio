@@ -49,7 +49,8 @@ const YEARLY = [["ny", "12-27", "12-31"], ["ny", "01-01", "01-03"], ["sk", "04-1
 for (const [id, from, to] of [...MOON, ...YEARLY]) if (!FNAMES[id] || from > to) throw new Error(`wrong festival line: ${id} ${from} ${to}`);
 const SITE = "https://pasaweez.helix-code-labs.com/", ABOUT = "A software engineer's portfolio as a small city. Every building with a label is something I made.";
 const ICON = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#2f6b52"/><path d="M16 5l8 4.500v14L16 28l-8-4.500v-14z" fill="#fbf9f3"/><path d="M16 14v14l8-4.500v-14z" fill="#c9d8d0"/><path d="M8 9.500l8 4.500 8-4.500L16 5z" fill="#e8c56a"/></svg>');
-const EMAIL = "l.pasawee@gmail.com";
+// Cloudflare hides email addresses and needs its own script to show them, which our Content-Security-Policy blocks. email_off keeps the address as it is
+const EMAIL = "l.pasawee@gmail.com", mailAsIs = (html) => `<!--email_off-->${html}<!--/email_off-->`;
 const gh = (r) => `https://github.com/pasaweez/${r}`;
 const go = (r, t, d) => `<li><a href="${PROJECTS[r] ? "#project/" + r : gh(r)}"><b>${t}</b><span>${d}</span></a></li>`;
 const PANELS = {
@@ -62,9 +63,9 @@ const PANELS = {
   zen: ["Coffee table", "One small drop", `<p>I like art, philosophy, and the way one small drop moves the whole pond.</p><p>The stones are planets. The full garden is on my GitHub profile.</p><ul class="go"><li><a href="https://github.com/pasaweez"><b>See the garden</b><span>github.com/pasaweez</span></a></li></ul>`],
   books: ["Bookcase", "On the shelf", `<blockquote>We shape clay into a pot, but the empty space inside is what makes it useful.<cite>Lao Tzu</cite></blockquote>`],
   window: ["Window", "The city outside", `<p>Nothing here is a photo or a 3D model. Code draws every wall, tree and train.</p><p>The camera and shading come from <a href="https://github.com/wheresryan22/anatomy">anatomy</a>, an open-source kit (MIT).</p>`],
-  talk: ["Table for two", "Tell me what you need", `<p>Tell me about the problem. I will tell you if software can fix it.</p><ul class="go"><li><a href="mailto:${EMAIL}"><b>Email</b><span>${EMAIL}</span></a></li><li><a href="https://www.linkedin.com/in/pasaweez/"><b>LinkedIn</b><span>in/pasaweez</span></a></li><li><a href="https://x.com/pasaweez"><b>X</b><span>@pasaweez</span></a></li><li><a href="https://github.com/pasaweez"><b>GitHub</b><span>pasaweez</span></a></li></ul>`],
+  talk: ["Table for two", "Tell me what you need", `<p>Tell me about the problem. I will tell you if software can fix it.</p><ul class="go">${mailAsIs(`<li><a href="mailto:${EMAIL}"><b>Email</b><span>${EMAIL}</span></a></li>`)}<li><a href="https://www.linkedin.com/in/pasaweez/"><b>LinkedIn</b><span>in/pasaweez</span></a></li><li><a href="https://x.com/pasaweez"><b>X</b><span>@pasaweez</span></a></li><li><a href="https://github.com/pasaweez"><b>GitHub</b><span>pasaweez</span></a></li></ul>`],
 };
-const links = `<a href="mailto:${EMAIL}">Email</a><a href="https://github.com/pasaweez">GitHub</a><a href="https://www.linkedin.com/in/pasaweez/">LinkedIn</a><a href="https://x.com/pasaweez">X</a>`;
+const links = `${mailAsIs(`<a href="mailto:${EMAIL}">Email</a>`)}<a href="https://github.com/pasaweez">GitHub</a><a href="https://www.linkedin.com/in/pasaweez/">LinkedIn</a><a href="https://x.com/pasaweez">X</a>`;
 // what the browser needs to know about the drawing
 const client = (f) => readFileSync(new URL("../src/client/" + f, import.meta.url), "utf8"), num = (v) => +v.toFixed(2);
 // a new build asks for its pictures under new addresses, so a browser never mixes them with old ones
