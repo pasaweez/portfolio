@@ -25,7 +25,7 @@ let a, // the camera over the city
 // phones: the tower top sits under the text, and a short screen moves the city up so the lowest label stays on the screen
 function towerAt(s) {
   const low = Math.max(...PINS.map((p) => p[1])) - TOPY;
-  return Math.min(306, Math.max($("home").getBoundingClientRect().bottom + 48, innerHeight - 9 - low * s));
+  return Math.max($("home").getBoundingClientRect().bottom + 48, Math.min(306, innerHeight - 9 - low * s));
 }
 function measure(stay) {
   const w = innerWidth,
