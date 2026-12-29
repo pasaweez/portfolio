@@ -1052,6 +1052,10 @@ body.wait #lid {
     font-size: 15px;
     line-height: 1.4;
   }
+  /* a longer text would push the lowest label off a small phone */
+  #home p span {
+    display: none;
+  }
 }
 @media (max-width: 360px) {
   .pin {
