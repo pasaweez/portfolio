@@ -1052,12 +1052,12 @@ body.wait #lid {
     font-size: 15px;
     line-height: 1.4;
   }
-  /* a longer text would push the lowest label off a small phone */
+}
+@media (max-width: 360px) {
+  /* a longer text would run into the label of the office */
   #home p span {
     display: none;
   }
-}
-@media (max-width: 360px) {
   .pin {
     font-size: 11px;
     padding: 4px;
