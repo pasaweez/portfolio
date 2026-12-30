@@ -227,3 +227,27 @@ own(80, () => place(1, 0, 0, "onbit", () => {
   if (XM) s += str([pt(x0, y1, z0 + 0.7), pt(x0, y1, z1 - 0.7), pt(x0 + 0.7, y1, z1), pt(x1 - 0.7, y1, z1), pt(x1, y1, z1 - 0.7), pt(x1, y1, z0 + 0.7)], 9) + swag("y", y1 + 0.45, x0 + 0.5, x1 - 0.5, z0 + 0.45, 3, 0.35, 4) + [x0 + 0.5, x1 - 0.5].map((x) => cane(pt(x, y1 - 0.1, 0.2), pt(x, y1 - 0.1, z0))).join("") + xbow(pt(cx, y1 + 0.1, z1 + 0.05), 0.95) + fir(cx + 2.6, -1, r, 0.7, 2.2);
   add("o", x0, x1, y0, y1 + 0.5, 0, z1, s);
 }));
+// ---------- Year in a Box: an open cardboard box, and the card stands up out of it. A red circle marks each goal that is done ----------
+const YBOX = { x0: 47.4, x1: 57, y0: -9.4, y1: 0, z1: 8.6 }; // low, because the station hides the front of a tall one
+own(81, () => place(1, 0, 0, "yearinabox", () => {
+  const { x0, x1, y0, y1, z1 } = YBOX, KRAFT = "#d9b180", IN = "#c39a69", BLUE = "#5578ab", RED = "#cf4a41", E = "#8f6d45", cx = (x0 + x1) / 2, my = (y0 + y1) / 2;
+  let s = box(mm(KRAFT), x0, x1, y0, y1, 0, z1, { tone: "hi" });
+  // the front: glass and a door below, a row of windows above
+  s += on("#ffe2a2", L(y1, x0 + 0.6, x1 - 0.6, 0.3, 2.9, "#f6dfa6", "#fbf3e4", 1.4)); for (let i = 1; i < 5; i++) s += line([pt(x0 + 0.6 + i * 1.68, y1, 0.3), pt(x0 + 0.6 + i * 1.68, y1, 2.9)], "#fbf3e4", 1.4);
+  for (let i = 0; i < 4; i++) { const a = x0 + 0.8 + i * 2.1; s += on(glim(i * 41 + 7, 67, 60), L(y1, a, a + 1.6, 4.4, 6.4, "#8fb0c6", "#fbf3e4", 1.2)); }
+  // the side: windows, and the tape that closed the box
+  s += R(x1 + 0.01, my - 0.7, my + 0.7, z1 - 2.2, z1, "#e6d2ae", "#b79a6c", 0.6);
+  for (let j = 0; j < 2; j++) for (const [k, a] of [[0, y0 + 0.9], [1, my - 0.9], [2, y1 - 2.7]]) { const z = 1.2 + j * 2.9; s += on(glim(j * 31 + k * 300 + 21, 59, 60, 0.3), R(x1, a, a + 1.8, z, z + 1.7, "#8fa9bd", "#f1e3c8", 1.1)); }
+  // two flaps stand up behind, then the garden
+  s += poly([pt(x0, y0, z1), pt(x1, y0, z1), pt(x1 - 0.5, y0 - 0.9, z1 + 2.3), pt(x0 + 0.5, y0 - 0.9, z1 + 2.3)], lt(IN, 0.18), E, 0.9) + poly([pt(x0, y0, z1), pt(x0, y1, z1), pt(x0 - 1.1, y1 - 0.5, z1 + 0.9), pt(x0 - 1.1, y0 + 0.5, z1 + 0.9)], IN, E, 0.9);
+  s += T(z1, x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3, "#9dbb7a", "#7f9f64", 0.6) + greens(x0 + 1, x1 - 1, y0 + 1, y0 + 1, z1, 7, 0.7);
+  // the card
+  const a = x0 + 1, b = x1 - 1, w = (b - a - 0.7) / 5, h = 1.36, top = z1 + 5 * h + 2.2, n = my + 0.02;
+  s += box(mm(BLUE), a, b, my - 0.5, my, z1, top, { tone: "hi" }) + L(n, a, b, z1, top, BLUE, "#e8e6e0", 1.6) + on("#fff6e4", signL(cx, n, z1 + 5 * h + 0.75, "MY YEAR", 0.95, "#fbf7ec", { weight: 700, ls: 0.04 }));
+  for (let j = 0; j < 5; j++) for (let i = 0; i < 5; i++) { const u = a + 0.35 + i * w, z = z1 + 0.4 + j * h, done = [1, 4, 7, 12, 15, 18, 21, 23].includes(j * 5 + i); s += on(done ? "" : "#b9d0f2", L(n, u + 0.1, u + w - 0.1, z + 0.1, z + h - 0.1, "#7f9cc6", "#dfe6f0", 1)) + (done ? on("#ff7a6b", discL(u + w / 2, n, z + h / 2, 0.56, RED)) : ""); }
+  s += greens(x0 + 1.2, x0 + 2.8, my + 0.9, my + 0.9, z1, 3, 0.55) + greens(x1 - 2.8, x1 - 1.1, y1 - 1.3, y1 - 1.3, z1, 3, 0.5);
+  // two flaps hang open in front
+  s += poly([pt(x0, y1, z1), pt(x1, y1, z1), pt(x1 - 0.5, y1 + 1.1, z1 - 0.1), pt(x0 + 0.5, y1 + 1.1, z1 - 0.1)], lt(KRAFT, 0.28), E, 0.9) + poly([pt(x1, y0, z1), pt(x1, y1, z1), pt(x1 + 1.1, y1 - 0.5, z1 - 0.1), pt(x1 + 1.1, y0 + 0.5, z1 - 0.1)], lt(KRAFT, 0.12), E, 0.9);
+  if (XM) s += str([pt(x0, y1, 0.3), pt(x0, y1, z1), pt(x1, y1, z1), pt(x1, y0, z1)], 9) + str([pt(x1, y1, 0.3), pt(x1, y1, z1)], 9) + str([pt(a, n, z1), pt(a, n, top), pt(b, n, top), pt(b, n, z1)], 9) + xbow(pt(a + 0.3, n, top), 1.6) + swag("x", x1 + 0.1, y0 + 0.4, y1 - 0.4, z1 - 0.9, 2, 0.7, 4) + fir(x0 + 1.8, y1 - 1.8, z1, 0.7, 2.2) + fir(x1 - 1.6, y1 - 2, z1, 0.7, 2.2);
+  add("f", x0 - 1.1, x1 + 1.1, y0 - 0.9, y1 + 1.1, 0, z1 + 7.4, s);
+}));

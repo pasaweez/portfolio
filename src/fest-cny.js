@@ -59,6 +59,8 @@ function fest_cny() {
   s += onbitScreen("cny", DARK ? 1 : 0) + cnyTrim([[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]], 4.4, A) + cnyRow([[-59.2, 0.3, 3.3], [-51.8, 0.3, 3.3]], 1.5, 7.5, A);
   // zen garden: gold on the wall, lanterns on it, an orange tree on the deck
   s += cnyTrim([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]], 3.4, A) + cnyRow([[-18.2, 18.2, 2.3], [-8.8, 18.2, 2.3]], 1.9, 7, A) + cnyTree([-4.8, 25.3, 0.8], 0.75);
+  // year in a box: gold on the edge, lanterns over the door and on the side
+  s += cnyTrim([[47.4, 0.1, 8.6], [57, 0.1, 8.6], [57, -9.4, 8.6]], 4.4, A) + cnyRow([[47.8, 0.3, 3.3], [56.6, 0.3, 3.3]], 1.5, 7.5, A) + cnyRow(cnyscal("x", 57.1, -9, -0.4, 7.6, 2, 0.6), 1.7, 9, A);
   // secretfill: gold roof, lanterns under it
   s += cnyTrim([[35.35, 0.4, 19.6], [44.95, 0.4, 19.6], [44.95, -9.8, 19.6]], 4.4, A) + cnyRow(cnyscal("y", 0.4, 35.4, 44.8, 19.3, 4, 0.3), 1.85, 6.5, A) + cnyRow(cnyscal("x", 45, -9.6, 0.2, 19.1, 2, 0.6), 1.85, 9.5, A) + cnyRow([[35.6, 0.5, 3.9], [44.4, 0.5, 3.9]], 1.7, 7, A);
   // skills robot: lanterns on each step, a red scarf

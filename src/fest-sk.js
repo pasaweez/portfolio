@@ -54,6 +54,8 @@ function fest_sk() {
   s += onbitScreen("sk", DARK ? 1 : 0) + skRope([[-59.7, 0.25, 10.9], [-59, 0.25, 11.65], [-52, 0.25, 11.65], [-51.3, 0.25, 10.9]].map((p) => pt(...p)), 6, 36) + [-59.2, -51.8].map((x) => skMalai(pt(x, 0, 3.1), 0.6)).join("");
   // zen garden: a jasmine rope on the wall, a garland on the tall stone
   s += skRope([[-18.6, 24.4, 2.5], [-18.6, 17.8, 2.5], [-8.6, 17.8, 2.5]].map((p) => pt(...p)), 6, 40) + skMalai(pt(-15.7, 20.4, 2.2), 0.75);
+  // year in a box: a jasmine rope on the edge, a garland on the corner
+  s += skRope([...scallop("y", 0.15, 47.4, 57, 8.3, 3, 0.45), ...scallop("x", 57.1, -9.4, 0.1, 8.3, 3, 0.7).reverse()], 7, 40) + skMalai(pt(57.1, 0.2, 8.1), 1);
   // secretfill: a jasmine rope round the roof, a garland on the shackle
   s += skRope([...scallop("y", 0.35, 35.4, 44.8, 19.4, 3, 0.45), ...scallop("x", 44.9, -9.6, 0.2, 19.4, 3, 0.8).reverse()], 7, 40) + skTail(pt(44.9, 0.3, 19.3), 1.2) + skMalai(pt(40.1, -4.8, 25.7), 1.15);
   // robot: a swim ring on its waist and a garland on its neck
