@@ -2,6 +2,10 @@
 
 My portfolio is a small city: [pasaweez.helix-code-labs.com](https://pasaweez.helix-code-labs.com). Each building with a label is something I made: click it to read about the project. The tall one is my office: click it and it opens into a room.
 
+<p align="center">
+  <a href="https://pasaweez.helix-code-labs.com"><img src="docs/showcase/city.webp" width="800" alt="A day passes in the city: the afternoon turns to night with lit windows, then to morning. A click on the zen garden opens its project page, and the page closes again."></a>
+</p>
+
 ![The city at New Year, Chinese New Year, Songkran and Halloween](docs/festivals.webp)
 
 - **The light is the real light in Bangkok.** The page works out where the sun is, so the shadows turn, the walls to the east are bright in the morning, and the street lights come on at sunset. Drag the time to see another hour.
