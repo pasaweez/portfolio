@@ -236,8 +236,36 @@ body.drag * {
   white-space: nowrap;
   transition: opacity 0.2s;
 }
-.pin:hover {
+.pin * {
+  font-weight: inherit;
+  pointer-events: none;
+}
+/* the arrow says that a label is a link, also on a phone, where nothing can hover */
+.pin b:after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 1px 1px 6px;
+  border: solid #2f6b52;
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.pin span {
+  display: none;
+  width: max-content;
+  max-width: 210px;
+  margin-top: 2px;
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: normal;
+}
+.pin:is(.on, :focus-visible) {
+  z-index: 3;
   background: #fff;
+}
+.pin:is(.on, :focus-visible) span {
+  display: block;
 }
 .pin:after,
 .tip-home:after {
@@ -310,9 +338,15 @@ body.busy #ctl {
   fill: transparent;
   cursor: pointer;
 }
-.tw:hover .bld {
+.rim {
+  fill: none;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  pointer-events: none;
+}
+.tw.on .rim {
   fill: #fff3;
-  stroke: #fff;
+  stroke: var(--accent);
   stroke-width: 3px;
 }
 .tw,
@@ -854,6 +888,10 @@ cite {
     white-space: normal;
     text-align: center;
     line-height: 1.3;
+  }
+  /* farther out than the first view, the labels have no room for the arrow */
+  body.far .pin b:after {
+    display: none;
   }
   dialog {
     --shut: translateY(100%);

@@ -19,6 +19,9 @@ shot "" night & P+=($!); [[ -n $FAST ]] || { shot -xmas night & P+=($!) }; done_
 # the map of the ground and the walls, for the light of the sun
 map_() { shot_ $1-map 1 "" && uv run --no-project --with pillow,numpy python -I $D/pictures.py $O map "$1" }
 map_ "" & P+=($!); [[ -n $FAST ]] || { map_ -xmas & P+=($!) }; done_
+# the outline of each building, for the mouse
+rims_() { shot_ $1-rims 1 "" && uv run --no-project --with pillow,numpy,opencv-python-headless python -I $D/pictures.py $O rims "$1" }
+rims_ "" & P+=($!); [[ -n $FAST ]] || { rims_ -xmas & P+=($!) }; done_
 # what lies over the city: the shapes that hide vehicles, and the festivals. A few at a time
 for f in $O/mask-*.svg(:t:r); do clear_ $f 1 sheet & P+=($!); [[ $#P -lt 5 ]] || done_; done; done_
 for f in $O/fest-${FAST:+plain-}*.svg(:t:r); do clear_ $f 2 over & P+=($!); [[ $#P -lt 4 ]] || done_; done; done_

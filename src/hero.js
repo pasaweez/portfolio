@@ -9,7 +9,7 @@ const LEAF = ["#5f8449", "#7da05d", "#8fb06c", "#6f9455"];
 const BLD = []; // clickable project buildings: id, outline, box
 function place(k, dx, dy, id, f) { // draw f at the sample's own place, then scale by k and move
   const n = items.length; f(); const [ox, oy] = pt(0, 0), [bx, by] = pt(dx, dy), mine = items.slice(n);
-  mine.forEach((i) => { i.b = i.b.map((v, q) => v * k + (q < 2 ? dx : q < 4 ? dy : 0)); i.svg = `<g transform="translate(${(bx - k * ox).toFixed(2)} ${(by - k * oy).toFixed(2)}) scale(${k})">${i.svg}</g>`; });
+  mine.forEach((i) => { i.own = id; i.b = i.b.map((v, q) => v * k + (q < 2 ? dx : q < 4 ? dy : 0)); i.svg = `<g transform="translate(${(bx - k * ox).toFixed(2)} ${(by - k * oy).toFixed(2)}) scale(${k})">${i.svg}</g>`; });
   const b = mine[0].b, [x0, x1, y0, y1, , z] = b; BLD.push([id, hullOf([0, z].flatMap((h) => [pt(x0, y0, h), pt(x1, y0, h), pt(x1, y1, h), pt(x0, y1, h)])), b]);
 }
 const plate = () => ""; // names are HTML labels on the page, so they stay readable at every zoom

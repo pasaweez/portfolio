@@ -190,9 +190,22 @@ function place() {
   room.style.pointerEvents = t >= 1 ? "" : "none";
   const put = (e, px, py) =>
     (e.style.transform = "translate(" + (px * a.s + a.x) + "px," + (py * a.s + a.y - 7) + "px) translate(-50%,-100%)");
+  document.body.classList.toggle("far", a.s < start * 0.95);
   put(tipH, HQ[0], TOPY);
   PINS.forEach((p, i) => put(pins[i], p[0] - (ART ? p[2] : 0), p[1] - (ART ? p[3] : 0)));
 }
+// a building and its label light up together, so the mouse on one shows what the other is
+const spots = [...document.querySelectorAll(".tw")]; // in the order of the labels, the office last
+[...pins, tipH].forEach((p, i) => {
+  for (const e of [p, spots[i]])
+    for (const n of ["pointerenter", "pointerleave"])
+      e.addEventListener(n, (v) => {
+        const on = n === "pointerenter" && v.pointerType === "mouse";
+        if (on) spots[i].lastChild.setAttribute("d", CITY.parts["rims" + ART][i]);
+        p.classList.toggle("on", on);
+        spots[i].classList.toggle("on", on);
+      });
+});
 // drag to move, wheel or two fingers to zoom, arrow keys too
 const down = new Map();
 let far = 0,
