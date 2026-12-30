@@ -439,12 +439,14 @@ body.busy .tip-home {
   opacity: 0;
   visibility: hidden;
 }
+/* the only green label: this is where a visitor starts */
 .tip-home {
   position: absolute;
   left: 0;
   top: 0;
   z-index: 2;
-  background: var(--card);
+  background: #2f6b52;
+  color: #fff;
   padding: 8px 14px;
   border-radius: 9px;
   font-size: 14px;
@@ -453,6 +455,9 @@ body.busy .tip-home {
   box-shadow: 0 4px 14px #28352f2e;
   white-space: nowrap;
   transition: opacity 0.2s;
+}
+.tip-home:after {
+  border-top-color: #2f6b52;
 }
 #tip {
   position: fixed;
