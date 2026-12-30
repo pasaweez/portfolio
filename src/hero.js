@@ -229,7 +229,7 @@ own(80, () => place(1, 0, 0, "onbit", () => {
 }));
 // ---------- Year in a Box: an open cardboard box, and the card stands up out of it. A red circle marks each goal that is done ----------
 const YBOX = { x0: 47.4, x1: 57, y0: -9.4, y1: 0, z1: 8.6 }; // low, because the station hides the front of a tall one
-own(81, () => place(1, 0, 0, "yearinabox", () => {
+own(81, () => place(1, 0, 0, "year-in-a-box", () => {
   const { x0, x1, y0, y1, z1 } = YBOX, KRAFT = "#d9b180", IN = "#c39a69", BLUE = "#5578ab", RED = "#cf4a41", E = "#8f6d45", cx = (x0 + x1) / 2, my = (y0 + y1) / 2;
   let s = box(mm(KRAFT), x0, x1, y0, y1, 0, z1, { tone: "hi" });
   // the front: glass and a door below, a row of windows above
