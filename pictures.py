@@ -36,6 +36,15 @@ if sys.argv[2] == "map": # what is ground, and which walls face the sun in the m
             for j in range(TY): im.crop((W*i//TX, H*j//TY, W*(i+1)//TX, H*(j+1)//TY)).save(f"{D}/mid{V}-{n}/{i}-{j}.webp", **o)
         print(f"base{V}-{n}.webp", os.path.getsize(f"{D}/base{V}-{n}.webp")//1024, "KB")
     sys.exit()
+if sys.argv[2] == "rims": # the visible part of each building as a path in the city's own units. See RIMS in src/page.js
+    import re, cv2
+    D, V = sys.argv[1], sys.argv[3]; a = np.asarray(Image.open(f"{D}/city{V}-rims.png").convert("RGB"), np.int16); s = open(f"{D}/city{V}-rims.svg").read()
+    x, y, w, _ = map(float, re.search(r'viewBox="([^"]+)"', s)[1].split()); k = w/a.shape[1]; o = []; box = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (9, 9))
+    for n in range(len(set(re.findall(r'class="rim(\d+)"', s)))):
+        m = (np.abs(a - [255-10*n, 0 if n % 2 else 255, 128]).max(2) < 4).astype(np.uint8); m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_CLOSE, box), cv2.MORPH_OPEN, box) # without lines, posts and leaves
+        c = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0]; assert c, f"building {n} is not visible"; big = max(map(cv2.contourArea, c))
+        o.append("".join("M" + "L".join(f"{x+p*k:.0f} {y+q*k:.0f}" for p, q in cv2.approxPolyDP(l, 2, True)[:, 0]) + "Z" for l in c if cv2.contourArea(l) > big*.03))
+    os.makedirs(f"{D}/parts", exist_ok=True); json.dump(o, open(f"{D}/parts/rims{V}.json", "w")); print(f"rims{V}", len(o), "outlines,", sum(map(len, o))//1024, "KB"); sys.exit()
 small = lambda im: im.resize((round(im.width*K), round(im.height*K)), Image.LANCZOS)
 D, V = sys.argv[1], sys.argv[2]; big = Image.open(f"{D}/city{V}-2.png").convert("RGB"); W, H = big.size; half = small(big)
 lights = Image.open(f"{D}/city{V}-lights-2.png").convert("RGB") if len(sys.argv) > 3 else None # what shines, on black. See src/lights.js
