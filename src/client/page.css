@@ -236,6 +236,9 @@ body.drag * {
   white-space: nowrap;
   transition: opacity 0.2s;
 }
+.pin i {
+  font-style: normal;
+}
 .pin * {
   font-weight: inherit;
   pointer-events: none;
@@ -888,6 +891,10 @@ cite {
     white-space: normal;
     text-align: center;
     line-height: 1.3;
+  }
+  /* a long name at the right side of the city gets only its first word */
+  .pin b i {
+    display: none;
   }
   /* farther out than the first view, the labels have no room for the arrow */
   body.far .pin b:after {

@@ -44,6 +44,7 @@ const PROJECTS = {
   "zen-garden-banner": ["ZEN Garden Banner", "Turns a GitHub profile into a pixel art garden for its README", [0, 0], "Zen"],
   papermile: ["Papermile", "Turns a run file into a pastel picture, shaken by real physics", [0, 0]],
   onbit: ["OnBit", "A small robot for your desk that shows what your coding agents are doing", [0, 0]],
+  yearinabox: ["Year in a Box", "A bingo card of your goals for the year, on your iPhone lock screen", [0, 0], "Year<i> in a Box</i>"],
   inlay: ["Inlay", "Photo collage web app that exports at print size", [0, 0]],
 };
 for (const [id] of PINS) if (!PROJECTS[id]) throw new Error(`the building "${id}" has no line in PROJECTS`);
