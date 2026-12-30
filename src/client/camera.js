@@ -196,13 +196,26 @@ function place() {
 }
 // a building and its label light up together, so the mouse on one shows what the other is
 const spots = [...document.querySelectorAll(".tw")]; // in the order of the labels, the office last
+// a label grows into its card and back. It starts from the size it has now, so a quick mouse never makes it jump
+function grow(p, on) {
+  if (p.classList.contains("on") === on) return;
+  const size = () => ({ width: p.offsetWidth + "px", height: p.offsetHeight + "px" }),
+    from = size();
+  p.getAnimations().forEach((m) => m.id === "grow" && m.cancel());
+  p.classList.toggle("on", on);
+  if (calm.matches || p === tipH) return;
+  const ms = on ? 260 : 180,
+    zIndex = 3; // over its neighbours, also on the way back
+  p.animate([{ ...from, zIndex }, { ...size(), zIndex }], { id: "grow", duration: ms, easing: "cubic-bezier(.4,0,.2,1)" });
+  if (on) p.lastChild.animate([{ opacity: 0 }, { opacity: 0, offset: 0.45 }, { opacity: 1 }], ms);
+}
 [...pins, tipH].forEach((p, i) => {
   for (const e of [p, spots[i]])
     for (const n of ["pointerenter", "pointerleave"])
       e.addEventListener(n, (v) => {
         const on = n === "pointerenter" && v.pointerType === "mouse";
         if (on) spots[i].lastChild.setAttribute("d", CITY.parts["rims" + ART][i]);
-        p.classList.toggle("on", on);
+        grow(p, on);
         spots[i].classList.toggle("on", on);
       });
 });
